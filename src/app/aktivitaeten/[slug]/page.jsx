@@ -509,7 +509,7 @@ function NearbyProperty({ property }) {
   return (
     <Link
       href={`/properties/${property.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_60px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition-colors duration-200 hover:border-[#dec38e] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         {image ? (
@@ -518,7 +518,7 @@ function NearbyProperty({ property }) {
             alt={property.images?.[0]?.alt || property.title || "Ferienunterkunft"}
             fill
             sizes="(min-width: 1280px) 260px, (min-width: 640px) 45vw, 100vw"
-            className="object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+            className="object-cover"
           />
         ) : (
           <Home className="absolute inset-0 m-auto h-8 w-8 text-slate-400" aria-hidden="true" />

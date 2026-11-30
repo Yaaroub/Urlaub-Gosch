@@ -70,17 +70,17 @@ export default function InspirationPage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-6 rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-sm md:grid-cols-3 md:p-8">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Schnell verstehen</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Schnell verstehen</p>
             <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-950">Klare Antworten statt Textwüste</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Jeder Beitrag beginnt mit einer kompakten Einordnung und den wichtigsten Punkten.</p>
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Regional planen</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Regional planen</p>
             <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-950">Orte sinnvoll verbinden</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Küstenorte, Natur und Ausflugsziele werden so beschrieben, dass sich daraus konkrete Urlaubstage planen lassen.</p>
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Aktuell bleiben</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Aktuell bleiben</p>
             <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-950">Variable Angaben bewusst prüfen</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Bei Preisen, Fahrplänen, Öffnungszeiten und Veranstaltungen führen Hinweise zu aktuellen Quellen.</p>
           </div>

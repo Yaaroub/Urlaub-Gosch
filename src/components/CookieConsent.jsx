@@ -363,7 +363,7 @@ export default function CookieConsent() {
                   damit Urlaub-GOSCH zuverlässig
                   funktioniert – kein Tracking, keine
                   Werbung. Externe Medien (Karten von
-                  Google Maps und Mapbox, Strand-Webcams)
+                  Google Maps, Strand-Webcams)
                   laden wir nur, wenn du zustimmst. Dabei
                   wird deine IP-Adresse an den jeweiligen
                   Anbieter übertragen, teils in die USA.
@@ -499,7 +499,7 @@ export default function CookieConsent() {
                 <ConsentRow
                   icon={Map}
                   title="Externe Medien"
-                  description="Lädt Karten von Google Maps (Google Ireland) und Mapbox (USA) sowie Live-Bilder der Strand-Webcams. Dabei erhalten diese Anbieter deine IP-Adresse."
+                  description="Lädt Karten von Google Maps (Google Ireland) sowie Live-Bilder der Strand-Webcams. Dabei erhalten diese Anbieter deine IP-Adresse."
                   checked={consent.externalMedia}
                   onChange={(checked) => {
                     setConsent((current) => ({

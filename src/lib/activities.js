@@ -731,7 +731,7 @@ export const activities = [
       "Sauna-Bereich für Erwachsene"
     ],
     "website": "",
-    "address": "Scharbeutz",
+    "address": "Strandallee 143, 23683 Scharbeutz",
     "phone": "",
     "email": "",
     "weather": "",
@@ -779,7 +779,7 @@ export const activities = [
       "Mit Flensburg kombinieren"
     ],
     "website": "",
-    "address": "Flensburg",
+    "address": "Norderstraße 157–163, 24939 Flensburg",
     "phone": "",
     "email": "",
     "weather": "",
@@ -857,7 +857,7 @@ export const activities = [
       "Mit Fehmarn-Ausflug kombinieren"
     ],
     "website": "",
-    "address": "Mummendorfer Weg 11a, 23769 Fehmarn",
+    "address": "Mummendorfer Weg 11b, 23769 Fehmarn",
     "phone": "",
     "email": "",
     "weather": "",
@@ -1067,7 +1067,7 @@ export const activities = [
       "Öffnungszeiten vorab prüfen"
     ],
     "website": "",
-    "address": "Strandstraße 25, 24235 Laboe",
+    "address": "Börn 2, 24235 Laboe",
     "phone": "04343 427550",
     "email": "info@laboe.de",
     "weather": "indoor",
@@ -1277,7 +1277,7 @@ export const activities = [
       "Parkmöglichkeiten vorab beachten"
     ],
     "website": "",
-    "address": "Gutenbergstraße 1, 24321 Lütjenburg",
+    "address": "Posthofstraße 4, 24321 Lütjenburg",
     "phone": "04381 40590",
     "email": "",
     "weather": "indoor",
@@ -2207,7 +2207,7 @@ export const activities = [
       "Direktverkauf vorher telefonisch klären"
     ],
     "website": "",
-    "address": "Bergstraße 2, 24306 Malente-Malkwitz",
+    "address": "Bergstraße 2, 23714 Malente-Malkwitz",
     "phone": "04523 202220",
     "email": "info@ingenhof.de",
     "weather": "outdoor",

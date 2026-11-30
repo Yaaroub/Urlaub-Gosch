@@ -425,13 +425,13 @@ function ActivityCard() {
 
         shadow-[0_14px_38px_rgba(15,23,42,0.075)]
 
-        transition-[transform,border-color,box-shadow]
+        transition-colors
         duration-300
         ease-out
 
-        hover:-translate-y-0.5
+        
         hover:border-sky-200
-        hover:shadow-[0_20px_50px_rgba(15,23,42,0.11)]
+        
 
         focus-visible:outline-none
         focus-visible:ring-2

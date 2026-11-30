@@ -13,12 +13,12 @@ const csp = [
   // Next.js inline bootstrap scripts; eval only for the dev server (hot reload).
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  // Own images, object photos (Blob storage), webcams (after consent), Mapbox sprites.
-  `img-src 'self' data: blob: https://${BLOB_IMAGE_HOST} https://www.baltic-sea-webcam.de https://www.ostsee-blick.com https://*.mapbox.com`,
+  // Own images, object photos (Blob storage), webcams (after consent).
+  `img-src 'self' data: blob: https://${BLOB_IMAGE_HOST} https://www.baltic-sea-webcam.de https://www.ostsee-blick.com`,
   "font-src 'self' data:",
-  // Mapbox (after consent) and Vercel Blob uploads from the admin area.
-  `connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://vercel.com/api/blob/ https://blob.vercel-storage.com https://${BLOB_IMAGE_HOST}${isProd ? "" : " ws: http://localhost:*"}`,
-  // Mapbox GL renders in a web worker created from a blob: URL.
+  // Vercel Blob uploads from the admin area. The activity map (MapLibre) only reads /maps on this site.
+  `connect-src 'self' https://vercel.com/api/blob/ https://blob.vercel-storage.com https://${BLOB_IMAGE_HOST}${isProd ? "" : " ws: http://localhost:*"}`,
+  // MapLibre GL renders in a web worker created from a blob: URL.
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
   // Google Maps embed (after consent).
@@ -38,6 +38,23 @@ const nextConfig = {
   // Allows a verification build next to a running `next dev` (both would share .next otherwise).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  // Old addresses of the previous urlaub-gosch.de site: keep bookmarks and
+  // search rankings working after the switch (301 = moved permanently).
+  async redirects() {
+    return [
+      { source: "/%C3%BCber-uns%E2%80%A6", destination: "/about", permanent: true },
+      { source: "/über-uns…", destination: "/about", permanent: true },
+      { source: "/ueber-uns", destination: "/about", permanent: true },
+      { source: "/über-uns", destination: "/about", permanent: true },
+      { source: "/kontakt", destination: "/contact", permanent: true },
+      { source: "/unsere-agb", destination: "/agb", permanent: true },
+      { source: "/haftungsausschluss-datenschutzerkl%C3%A4rung", destination: "/datenschutz", permanent: true },
+      { source: "/haftungsausschluss-datenschutzerklärung", destination: "/datenschutz", permanent: true },
+      { source: "/last-minute-angebote", destination: "/offers", permanent: true },
+      { source: "/ausflugsziele", destination: "/aktivitaeten", permanent: true },
+      { source: "/die-region", destination: "/regionen/probstei", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

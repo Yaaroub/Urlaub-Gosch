@@ -8,7 +8,17 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import PublicSiteChrome from "@/components/PublicSiteChrome";
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "https://www.urlaub-gosch.de"
+)
+  .trim()
+  .replace(/\/+$/, "");
+
 export const metadata = {
+  // Makes relative canonical and Open Graph URLs absolute on every page.
+  metadataBase: new URL(SITE_URL),
   title: "Urlaub-GOSCH",
   description: "Ferienunterkünfte schnell finden",
 };

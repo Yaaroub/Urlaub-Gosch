@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import MapGL, { Layer, Popup, Source } from "react-map-gl/mapbox";
-import mapboxgl from "mapbox-gl";
+import MapGL, { Layer, NavigationControl, Popup, Source } from "react-map-gl/maplibre";
+import maplibregl from "maplibre-gl";
 import { ExternalLink, MapPin } from "lucide-react";
 
 import {
@@ -13,9 +13,56 @@ import {
   getGoogleMapsUrl,
   isValidCoordinate,
 } from "@/lib/activity-groups";
+import { MAP_BOUNDS, buildMapStyle, registerPmtilesProtocol } from "@/lib/map-style";
+
+registerPmtilesProtocol(maplibregl);
 
 const POINT_LAYER_ID = "urlaub-gosch-activity-points";
 const ICON_LAYER_ID = "urlaub-gosch-activity-icons";
+const CLUSTER_LAYER_ID = "urlaub-gosch-activity-clusters";
+const CLUSTER_COUNT_LAYER_ID = "urlaub-gosch-activity-cluster-count";
+const SOURCE_ID = "urlaub-gosch-activities";
+
+// Points closer than this (in pixels) are merged into one numbered circle until
+// the map is zoomed in far enough; keeps dense areas like Kiel readable.
+const CLUSTER_RADIUS = 38;
+const CLUSTER_MAX_ZOOM = 11;
+
+const IS_POINT = ["!", ["has", "point_count"]];
+
+// German texts for the zoom buttons.
+const MAP_LOCALE = {
+  "NavigationControl.ZoomIn": "Hineinzoomen",
+  "NavigationControl.ZoomOut": "Herauszoomen",
+};
+
+const clusterLayer = {
+  id: CLUSTER_LAYER_ID,
+  type: "circle",
+  filter: ["has", "point_count"],
+  paint: {
+    "circle-color": "#07131f",
+    "circle-radius": ["step", ["get", "point_count"], 15, 5, 18, 10, 21, 20, 25],
+    "circle-stroke-width": 3,
+    "circle-stroke-color": "#f4d59d",
+  },
+};
+
+const clusterCountLayer = {
+  id: CLUSTER_COUNT_LAYER_ID,
+  type: "symbol",
+  filter: ["has", "point_count"],
+  layout: {
+    "text-field": ["get", "point_count_abbreviated"],
+    "text-font": ["Noto Sans Medium"],
+    "text-size": 13,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true,
+  },
+  paint: {
+    "text-color": "#ffffff",
+  },
+};
 
 const MAP_COLORS = {
   familie: ACTIVITY_GROUP_META?.Familie?.mapColor || "#d6a62e",
@@ -29,6 +76,7 @@ const MAP_COLORS = {
 const pointLayer = {
   id: POINT_LAYER_ID,
   type: "circle",
+  filter: IS_POINT,
   paint: {
     "circle-radius": [
       "interpolate",
@@ -78,6 +126,7 @@ const pointLayer = {
 const iconLayer = {
   id: ICON_LAYER_ID,
   type: "symbol",
+  filter: IS_POINT,
   layout: {
     "icon-image": [
       "match",
@@ -206,8 +255,12 @@ export default function ActivityMap({
   items = [],
   center = [54.35, 10.13],
   zoom = 9,
+  showPopup = true,
+  // Called when the selection ends (popup closed or click on empty map).
+  onClearSelection,
 }) {
-  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  // This component only renders on the client (dynamic import with ssr: false).
+  const mapStyle = useMemo(() => buildMapStyle(window.location.origin), []);
 
   const [selectedKey, setSelectedKey] = useState(null);
   const [iconsReady, setIconsReady] = useState(false);
@@ -263,44 +316,29 @@ export default function ActivityMap({
 
   const selected = selectedKey ? itemByKey.get(selectedKey) : null;
 
-  if (!token) {
-    return (
-      <div className="grid h-full min-h-[360px] place-items-center rounded-[1.5rem] border border-[#dbeafe] bg-[#eaf7fb]/70 p-6 text-center text-sm text-slate-600">
-        <div>
-          <p className="font-bold text-[#050b1f]">
-            Mapbox Token fehlt
-          </p>
-
-          <p className="mt-2 text-slate-500">
-            Bitte{" "}
-            <code className="rounded bg-white px-1 py-0.5">
-              NEXT_PUBLIC_MAPBOX_TOKEN
-            </code>{" "}
-            setzen.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-[#eaf7fb]">
+    <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-[#f4f0e8]">
       <MapGL
-        mapLib={mapboxgl}
-        mapboxAccessToken={token}
+        mapLib={maplibregl}
         initialViewState={{
           latitude: safeCenter[0],
           longitude: safeCenter[1],
           zoom,
         }}
-        mapStyle="mapbox://styles/mapbox/outdoors-v12"
+        mapStyle={mapStyle}
+        maxBounds={MAP_BOUNDS}
+        minZoom={6}
+        maxZoom={17}
+        // Zoom only via the +/− buttons (and a click on a numbered group), never by
+        // mouse wheel, pinch or double click.
         scrollZoom={false}
+        locale={MAP_LOCALE}
         dragPan
-        doubleClickZoom
-        touchZoomRotate
+        doubleClickZoom={false}
+        touchZoomRotate={false}
         reuseMaps
         attributionControl
-        interactiveLayerIds={[POINT_LAYER_ID]}
+        interactiveLayerIds={[POINT_LAYER_ID, CLUSTER_LAYER_ID]}
         style={{
           width: "100%",
           height: "100%",
@@ -325,6 +363,24 @@ export default function ActivityMap({
 
           if (!feature) {
             setSelectedKey(null);
+            onClearSelection?.();
+            return;
+          }
+
+          // A group of points: zoom in until it splits up.
+          if (feature.layer?.id === CLUSTER_LAYER_ID) {
+            const map = event.target;
+            const source = map.getSource(SOURCE_ID);
+            source
+              ?.getClusterExpansionZoom(feature.properties.cluster_id)
+              .then((expansionZoom) => {
+                map.easeTo({
+                  center: feature.geometry.coordinates,
+                  zoom: Math.min(expansionZoom + 0.3, 15),
+                  duration: 500,
+                });
+              })
+              .catch(() => {});
             return;
           }
 
@@ -335,30 +391,49 @@ export default function ActivityMap({
 
           setSelectedKey(key);
           item.onClick?.();
+
+          // Move the point into the lower part of the map so the popup above it
+          // is fully visible (also below the floating site header).
+          if (showPopup) {
+            event.target.easeTo({
+              center: [item.lng, item.lat],
+              offset: [0, Math.round(event.target.getContainer().clientHeight * 0.22)],
+              duration: 450,
+            });
+          }
         }}
       >
+        <NavigationControl position="top-right" showCompass={false} />
+
         <Source
-          id="urlaub-gosch-activities"
+          id={SOURCE_ID}
           type="geojson"
           data={geojson}
+          cluster
+          clusterRadius={CLUSTER_RADIUS}
+          clusterMaxZoom={CLUSTER_MAX_ZOOM}
         >
           <Layer {...pointLayer} />
-
           {iconsReady ? <Layer {...iconLayer} /> : null}
+          {/* Groups are drawn last so a single point never covers a group's number. */}
+          <Layer {...clusterLayer} />
+          <Layer {...clusterCountLayer} />
         </Source>
 
-        {selected ? (
+        {showPopup && selected ? (
           <Popup
             latitude={selected.lat}
             longitude={selected.lng}
-            anchor="top"
             closeButton
             closeOnClick={false}
             offset={14}
-            onClose={() => setSelectedKey(null)}
-            maxWidth="340px"
+            onClose={() => {
+              setSelectedKey(null);
+              onClearSelection?.();
+            }}
+            maxWidth="min(340px, calc(100vw - 72px))"
           >
-            <div className="min-w-[235px] overflow-hidden rounded-[1.1rem] bg-white">
+            <div className="min-w-0 overflow-hidden rounded-[1.1rem] bg-white sm:min-w-[235px]">
               <div className="p-1">
                 <div className="flex items-start gap-3">
                   <div
@@ -399,7 +474,7 @@ export default function ActivityMap({
                 ) : null}
 
                 {typeof selected.distanceKm === "number" ? (
-                  <div className="mt-3 inline-flex rounded-full bg-[#eaf7fb] px-3 py-1.5 text-xs font-bold text-[#075985]">
+                  <div className="mt-3 inline-flex rounded-full bg-[#f4d59d]/45 px-3 py-1.5 text-xs font-bold text-[#75591f]">
                     {selected.distanceKm.toFixed(1)} km entfernt
                   </div>
                 ) : null}
@@ -419,7 +494,7 @@ export default function ActivityMap({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(event) => event.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#dbeafe] bg-white px-4 py-2 text-xs font-bold text-[#075985] transition hover:border-[#0077b6]/30 hover:bg-[#eaf7fb]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#07131f] transition-colors hover:border-[#dec38e]"
                   >
                     Route
                     <ExternalLink className="h-3.5 w-3.5" />

@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   CloudRain,
-  ExternalLink,
   Home,
   LayoutGrid,
   Map as MapIcon,
@@ -17,8 +16,8 @@ import {
 } from "lucide-react";
 import ActivityMapClient from "@/components/ActivityMapClient";
 import ActivityCard from "@/components/activities/ActivityCard";
-import { GROUP_VISUALS, GroupArtwork, VISIBLE_GROUPS, getGroupVisual } from "@/components/activities/activity-visuals";
-import { ACTIVITY_GROUPS, getGoogleMapsUrl } from "@/lib/activity-groups";
+import { GROUP_VISUALS, VISIBLE_GROUPS, getGroupVisual } from "@/components/activities/activity-visuals";
+import { ACTIVITY_GROUPS } from "@/lib/activity-groups";
 
 const RADIUS_OPTIONS = [10, 25, 50];
 
@@ -31,7 +30,7 @@ function normalize(value) {
 
 /**
  * Activity explorer. Receives slim objects only (lib/activity-view.js).
- * The Mapbox map is loaded only when the map view is opened.
+ * The map (self-hosted MapLibre/OpenStreetMap) is loaded only when the map view is opened.
  */
 export default function ActivitiesExploreClient({ activities = [], counts = {} }) {
   const [category, setCategory] = useState("Alle");
@@ -93,6 +92,12 @@ export default function ActivitiesExploreClient({ activities = [], counts = {} }
     [loadNearby, radiusKm]
   );
 
+  const clearSelection = useCallback(() => {
+    requestRef.current++;
+    setActive(null);
+    setNearby({ status: "idle", items: [] });
+  }, []);
+
   const mapItems = useMemo(
     () => filtered.map((activity) => ({ ...activity, onClick: () => selectActivity(activity) })),
     [filtered, selectActivity]
@@ -106,8 +111,8 @@ export default function ActivitiesExploreClient({ activities = [], counts = {} }
 
   return (
     <div className="relative mx-auto -mt-12 max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      {/* Toolbar */}
-      <div className="relative z-20 rounded-[1.75rem] lg:sticky lg:top-24 border border-slate-200/80 bg-white/95 p-3 shadow-[0_18px_60px_rgba(15,23,42,0.10)] backdrop-blur sm:p-4">
+      {/* Toolbar. Sticky only for the list; in map view it would cover the top of the map. */}
+      <div className={`relative z-20 rounded-[1.75rem] ${view === "map" ? "" : "lg:sticky lg:top-24"} border border-slate-200/80 bg-white/95 p-3 shadow-[0_18px_60px_rgba(15,23,42,0.10)] backdrop-blur sm:p-4`}>
         <div className="flex flex-col gap-3">
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 lg:flex-wrap lg:overflow-visible" role="group" aria-label="Nach Kategorie filtern">
             {ACTIVITY_GROUPS.map((group) => {
@@ -163,7 +168,7 @@ export default function ActivitiesExploreClient({ activities = [], counts = {} }
                 className={[
                   "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition sm:flex-none",
                   rainOnly
-                    ? "bg-sky-700 text-white"
+                    ? "bg-[#07131f] text-white"
                     : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950",
                 ].join(" ")}
               >
@@ -183,7 +188,7 @@ export default function ActivitiesExploreClient({ activities = [], counts = {} }
       {/* Result header */}
       <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-700">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#9a6b25]">
             {category === "Alle" ? "Schleswig-Holstein entdecken" : getGroupVisual(category).label}
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl" aria-live="polite">
@@ -203,13 +208,16 @@ export default function ActivitiesExploreClient({ activities = [], counts = {} }
       </div>
 
       {view === "map" ? (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white p-2 shadow-sm">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+          {/* On desktop the map fills the whole card, however tall the panel next to it gets. */}
+          <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white p-2 shadow-sm lg:flex lg:flex-col">
             <ActivityMapClient
               items={mapItems}
               center={[54.35, 10.4]}
               zoom={8}
-              className="h-[460px] sm:h-[560px] lg:h-[640px]"
+              // Details appear as a popup on the map; the panel next to it lists accommodations.
+              onClearSelection={clearSelection}
+              className="h-[460px] sm:h-[560px] lg:h-auto lg:min-h-[640px] lg:flex-1"
             />
           </div>
 
@@ -221,11 +229,7 @@ export default function ActivitiesExploreClient({ activities = [], counts = {} }
               setRadiusKm(radius);
               if (active) loadNearby(active, radius);
             }}
-            onClose={() => {
-              requestRef.current++;
-              setActive(null);
-              setNearby({ status: "idle", items: [] });
-            }}
+            onClose={clearSelection}
           />
         </div>
       ) : filtered.length ? (
@@ -281,7 +285,7 @@ function MapPanel({ active, nearby, radiusKm, onRadius, onClose }) {
         </div>
         <h3 className="mt-5 text-lg font-bold text-slate-950">Ziel auf der Karte wählen</h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Klicke auf einen Punkt. Hier erscheinen dann Details und Ferienunterkünfte in der Nähe.
+          Klicke auf einen Punkt: Die Infos erscheinen direkt auf der Karte, hier siehst du Ferienunterkünfte in der Nähe.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-2 text-left">
           {VISIBLE_GROUPS.map((group) => {
@@ -299,47 +303,26 @@ function MapPanel({ active, nearby, radiusKm, onRadius, onClose }) {
   }
 
   return (
-    <aside className="overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-sm" aria-live="polite">
-      <GroupArtwork group={active.group} className="h-28">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute left-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/40"
-          aria-label="Auswahl schließen"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </GroupArtwork>
-
+    <aside className="min-w-0 rounded-[1.75rem] border border-slate-200/80 bg-white shadow-sm" aria-live="polite">
       <div className="p-5">
-        {active.town ? (
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-700">{active.town}</p>
-        ) : null}
-        <h3 className="mt-1 text-xl font-bold tracking-tight text-slate-950">{active.title}</h3>
-        {active.shortDescription ? (
-          <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{active.shortDescription}</p>
-        ) : null}
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            href={`/aktivitaeten/${active.slug}`}
-            className="inline-flex items-center rounded-full bg-[#07131f] px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800"
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9a6b25]">Unterkünfte in der Nähe</p>
+            <h3 className="mt-1 line-clamp-2 text-lg font-bold leading-6 tracking-tight text-slate-950">{active.title}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-[#dec38e] hover:text-slate-950"
+            aria-label="Auswahl schließen"
           >
-            Details ansehen →
-          </Link>
-          <a
-            href={getGoogleMapsUrl(active)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300"
-          >
-            Route <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
-        <div className="mt-6 border-t border-slate-100 pt-5">
+        <div className="mt-5 border-t border-slate-100 pt-5">
           <div className="flex items-center justify-between gap-3">
-            <h4 className="text-sm font-bold text-slate-950">Unterkünfte in der Nähe</h4>
+            <h4 className="text-sm font-bold text-slate-950">Umkreis</h4>
             <div className="inline-flex rounded-full bg-slate-100 p-0.5" role="group" aria-label="Umkreis">
               {RADIUS_OPTIONS.map((radius) => (
                 <button
@@ -358,7 +341,7 @@ function MapPanel({ active, nearby, radiusKm, onRadius, onClose }) {
             </div>
           </div>
 
-          <div className="mt-3 max-h-[360px] space-y-2 overflow-y-auto pr-1">
+          <div className="mt-3 max-h-[520px] space-y-2 overflow-y-auto pr-1">
             {nearby.status === "loading" ? (
               [0, 1, 2].map((key) => <div key={key} className="h-[72px] animate-pulse rounded-2xl bg-slate-100" />)
             ) : nearby.status === "error" ? (

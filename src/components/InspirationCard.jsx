@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export default function InspirationCard({ article, featured = false }) {
   const image = article.heroImage || article.images?.[0] || null;
@@ -8,8 +9,8 @@ export default function InspirationCard({ article, featured = false }) {
     <article
       className={[
         "group overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white",
-        "shadow-[0_18px_60px_rgba(15,23,42,0.07)] transition duration-300",
-        "hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(15,23,42,0.12)]",
+        "shadow-[0_18px_60px_rgba(15,23,42,0.07)] transition-colors duration-200",
+        "hover:border-[#dec38e]",
         featured ? "lg:grid lg:grid-cols-[1.08fr_0.92fr]" : "",
       ].join(" ")}
     >
@@ -26,8 +27,9 @@ export default function InspirationCard({ article, featured = false }) {
             src={image}
             alt={article.imageAlt || article.shortTitle}
             fill
-            sizes={featured ? "(min-width: 1024px) 54vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-            className="object-cover transition duration-500 group-hover:scale-[1.025]"
+            quality={85}
+            sizes={featured ? "(min-width: 1280px) 700px, (min-width: 1024px) 54vw, 100vw" : "(min-width: 1280px) 410px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+            className="object-cover"
           />
         ) : (
           <div className="absolute inset-0 flex items-end bg-[radial-gradient(circle_at_top_right,rgba(244,213,157,0.28),transparent_42%),linear-gradient(135deg,#07131f,#10283b)] p-7">
@@ -43,7 +45,7 @@ export default function InspirationCard({ article, featured = false }) {
       </Link>
 
       <div className={featured ? "flex flex-col justify-center p-7 sm:p-9 lg:p-11" : "p-6"}>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">
           {article.kicker}
         </p>
 
@@ -53,7 +55,7 @@ export default function InspirationCard({ article, featured = false }) {
             featured ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl",
           ].join(" ")}
         >
-          <Link href={`/blog/${article.slug}`} className="outline-none hover:text-sky-800 focus-visible:underline">
+          <Link href={`/blog/${article.slug}`} className="outline-none hover:text-[#9a6b25] focus-visible:underline">
             {article.shortTitle}
           </Link>
         </h2>
@@ -70,7 +72,7 @@ export default function InspirationCard({ article, featured = false }) {
             href={`/blog/${article.slug}`}
             className="inline-flex min-h-10 items-center rounded-full bg-[#07131f] px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800"
           >
-            Weiterlesen <span aria-hidden="true" className="ml-1">→</span>
+            Weiterlesen <ArrowRight aria-hidden="true" className="ml-1.5 h-4 w-4" />
           </Link>
         </div>
       </div>

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "mapbox-gl/dist/mapbox-gl.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 /* Hand cursor on everything clickable (Tailwind v4 resets buttons to the arrow).
    In the base layer, so utilities such as cursor-not-allowed still win. */
@@ -315,4 +315,26 @@ body {
   .hero-rays, .hero-gull-wings, .hero-gold-text, .hero-wave-line { animation: none; }
   .hero-sparkle, .hero-gull { display: none; }
   .hero-wave-reveal, .hero-wave-flow { animation: none; transform: none; }
+}
+
+/* Map zoom buttons (MapLibre) in the site style: white, rounded, navy icons. */
+.maplibregl-ctrl-top-right .maplibregl-ctrl-group {
+  margin: 12px 12px 0 0;
+  overflow: hidden;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(7, 19, 31, 0.12);
+}
+.maplibregl-ctrl-group button {
+  width: 38px;
+  height: 38px;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: rgb(241 245 249);
+}
+.maplibregl-ctrl-group button:hover {
+  background-color: #fbf6ea;
+}
+.maplibregl-ctrl-group button:focus-visible {
+  box-shadow: inset 0 0 0 2px #c99a43;
 }

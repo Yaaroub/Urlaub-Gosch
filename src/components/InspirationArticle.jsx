@@ -1,30 +1,70 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Check, ExternalLink, Plus } from "lucide-react";
 import InspirationCard from "./InspirationCard";
+import { getLocalImageWidth } from "@/lib/image-dimensions";
+
+// Photos at least this wide are sharp enough to be shown across the article width.
+const WIDE_IMAGE_MIN_WIDTH = 1200;
+
+/**
+ * Splits the extra photos into up to two wide images placed between sections
+ * (breaks up long text) and the rest for the gallery at the end.
+ */
+function splitArticleImages(article) {
+  const extra = (article.images || []).slice(1);
+  const sectionCount = article.sections?.length || 0;
+  // A wide image only goes after section 1 and 3, and only if text follows it.
+  const slots = [0, 2].filter((index) => index < sectionCount - 1);
+  const wide = [];
+  const gallery = [];
+  for (const image of extra) {
+    if (wide.length < slots.length && (getLocalImageWidth(image) || 0) >= WIDE_IMAGE_MIN_WIDTH) wide.push(image);
+    else gallery.push(image);
+  }
+  const inlineAfter = new Map(slots.slice(0, wide.length).map((slot, i) => [slot, wide[i]]));
+  return { inlineAfter, gallery };
+}
+
+function WideFigure({ src, alt }) {
+  return (
+    <figure className="relative aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-slate-100">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        quality={85}
+        sizes="(min-width: 1280px) 820px, (min-width: 1024px) 60vw, 100vw"
+        className="object-cover"
+      />
+    </figure>
+  );
+}
 
 function SourceLinks({ article }) {
   if (!article.officialSources?.length && !article.freshnessNote) return null;
 
   return (
-    <aside className="mt-12 rounded-[2rem] border border-slate-200 bg-[#f7fafc] p-6 sm:p-8" aria-labelledby="sources-heading">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Aktualität</p>
-      <h2 id="sources-heading" className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
-        Quellen & aktuelle Hinweise
+    <aside className="mt-12 border-t border-slate-200 pt-8" aria-labelledby="sources-heading">
+      <h2 id="sources-heading" className="text-sm font-semibold uppercase tracking-[0.18em] text-[#b9893f]">
+        Quellen & weiterführende Links
       </h2>
       {article.freshnessNote && (
-        <p className="mt-3 text-sm leading-6 text-slate-600">{article.freshnessNote}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">{article.freshnessNote}</p>
       )}
       {!!article.officialSources?.length && (
-        <ul className="mt-4 flex flex-wrap gap-2">
+        <ul className="mt-4 space-y-2">
           {article.officialSources.map((source) => (
             <li key={source.url}>
               <a
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-950"
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-slate-800 underline decoration-[#e8c375] decoration-1 underline-offset-4 transition-colors hover:text-[#9a6b25]"
               >
-                {source.label} ↗
+                {source.label}
+                <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 text-[#b9893f]" strokeWidth={2} />
+                <span className="sr-only">(öffnet in neuem Tab)</span>
               </a>
             </li>
           ))}
@@ -36,6 +76,7 @@ function SourceLinks({ article }) {
 
 export default function InspirationArticle({ article, related = [] }) {
   const hero = article.heroImage || article.images?.[0] || null;
+  const { inlineAfter, gallery } = splitArticleImages(article);
 
   return (
     <main className="min-h-screen bg-[#f7fafc] text-slate-950">
@@ -75,7 +116,8 @@ export default function InspirationArticle({ article, related = [] }) {
                   alt={article.imageAlt || article.shortTitle}
                   fill
                   priority
-                  sizes="(min-width: 1024px) 42vw, 100vw"
+                  quality={85}
+                  sizes="(min-width: 1280px) 540px, (min-width: 1024px) 42vw, 100vw"
                   className="object-cover"
                 />
               </div>
@@ -94,12 +136,12 @@ export default function InspirationArticle({ article, related = [] }) {
 
           {!!article.facts?.length && (
             <section className="mt-10" aria-labelledby="facts-heading">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Orientierung</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Orientierung</p>
               <h2 id="facts-heading" className="mt-2 text-2xl font-bold tracking-tight text-slate-950">Auf einen Blick</h2>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {article.facts.map((fact) => (
-                  <li key={fact} className="rounded-2xl border border-slate-200 bg-[#f7fafc] px-4 py-4 text-sm font-medium leading-6 text-slate-700">
-                    <span aria-hidden="true" className="mr-2 text-sky-700">✓</span>{fact}
+                  <li key={fact} className="flex gap-3 rounded-2xl border border-slate-200 bg-[#f7fafc] px-4 py-4 text-sm font-medium leading-6 text-slate-700">
+                    <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[#b9893f]" strokeWidth={2.5} /><span>{fact}</span>
                   </li>
                 ))}
               </ul>
@@ -107,37 +149,56 @@ export default function InspirationArticle({ article, related = [] }) {
           )}
 
           <div className="mt-12 space-y-12">
-            {article.sections?.map((section) => (
-              <section key={section.heading}>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{section.heading}</h2>
+            {article.sections?.map((section, index) => (
+              <div key={section.heading} className="space-y-12">
+              <section>
+                <p aria-hidden="true" className="text-sm font-semibold tabular-nums tracking-[0.18em] text-[#b9893f]">
+                  {String(index + 1).padStart(2, "0")}
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{section.heading}</h2>
                 <div className="mt-4 space-y-4 text-[15px] leading-7 text-slate-700 sm:text-base sm:leading-8">
                   {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 </div>
                 {!!section.items?.length && (
-                  <ul className="mt-5 space-y-3">
+                  <ul className="mt-6 space-y-3 rounded-[1.5rem] border border-[#ecdcb8] bg-[#fbf6ea] p-5 sm:p-6">
                     {section.items.map((item) => (
                       <li key={item} className="flex gap-3 text-[15px] leading-7 text-slate-700 sm:text-base">
-                        <span aria-hidden="true" className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-sky-700" />
+                        <span aria-hidden="true" className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#c99a43]" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 )}
               </section>
+              {inlineAfter.has(index) && (
+                <WideFigure src={inlineAfter.get(index)} alt={`${article.shortTitle} – Eindruck`} />
+              )}
+              </div>
             ))}
           </div>
 
-          {article.images?.length > 1 && (
+          {gallery.length > 0 && (
             <section className="mt-12" aria-labelledby="gallery-heading">
               <h2 id="gallery-heading" className="text-2xl font-bold tracking-tight text-slate-950">Eindrücke</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {article.images.slice(1).map((image, index) => (
-                  <div key={image} className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-slate-100">
+                {gallery.map((image, index) => (
+                  <div
+                    key={image}
+                    // With an odd number of photos the first one spans both columns, so no gap is left.
+                    className={`relative overflow-hidden rounded-[1.5rem] bg-slate-100 ${
+                      gallery.length % 2 === 1 && index === 0 ? "aspect-[16/9] sm:col-span-2" : "aspect-[4/3]"
+                    }`}
+                  >
                     <Image
                       src={image}
                       alt={`${article.shortTitle} – Eindruck ${index + 2}`}
                       fill
-                      sizes="(min-width: 640px) 40vw, 100vw"
+                      quality={85}
+                      sizes={
+                        gallery.length % 2 === 1 && index === 0
+                          ? "(min-width: 1280px) 820px, (min-width: 1024px) 60vw, 100vw"
+                          : "(min-width: 1280px) 400px, (min-width: 640px) 40vw, 100vw"
+                      }
                       className="object-cover"
                     />
                   </div>
@@ -148,14 +209,14 @@ export default function InspirationArticle({ article, related = [] }) {
 
           {!!article.faq?.length && (
             <section className="mt-12" aria-labelledby="faq-heading">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Häufige Fragen</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Häufige Fragen</p>
               <h2 id="faq-heading" className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Gut zu wissen</h2>
               <div className="mt-5 divide-y divide-slate-200 overflow-hidden rounded-[1.6rem] border border-slate-200 bg-white">
                 {article.faq.map((item) => (
                   <details key={item.q} className="group p-5 sm:p-6">
                     <summary className="cursor-pointer list-none font-bold text-slate-950 marker:hidden">
                       <span className="flex items-center justify-between gap-4">
-                        {item.q}<span aria-hidden="true" className="text-xl font-normal text-slate-400 transition group-open:rotate-45">+</span>
+                        {item.q}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-[#b9893f] transition-transform duration-200 group-open:rotate-45" strokeWidth={1.75} />
                       </span>
                     </summary>
                     <p className="mt-3 pr-8 text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7">{item.a}</p>
@@ -168,9 +229,11 @@ export default function InspirationArticle({ article, related = [] }) {
           <SourceLinks article={article} />
         </article>
 
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        {/* Not sticky on purpose: a sticky sidebar is bound to the article height and
+            jumped every time a question below was opened or closed. */}
+        <aside className="space-y-5 lg:self-start">
           <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Thema</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Thema</p>
             <p className="mt-2 text-lg font-bold text-slate-950">{article.category}</p>
             {!!article.places?.length && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -195,7 +258,7 @@ export default function InspirationArticle({ article, related = [] }) {
       {!!related.length && (
         <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28">
           <div className="mb-7">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-700">Weiter entdecken</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9a6b25]">Weiter entdecken</p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Das könnte dich auch interessieren</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

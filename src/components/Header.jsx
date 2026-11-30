@@ -33,7 +33,7 @@ import {
 
 const NAV = [
   { href: "/offers", label: "Angebote" },
-  { href: "/blog", label: "Regionen" },
+  { href: "/blog", label: "Inspiration" },
   { href: "/aktivitaeten", label: "Aktivitäten" },
   { href: "/about", label: "Über uns" },
   { href: "/contact", label: "Kontakt" },

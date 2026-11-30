@@ -18,7 +18,7 @@ export const regions = [
         "Familienurlaub",
         "Ausflugsziele Fehmarn",
       ],
-      image: "/regionen/fehmarn.jpg",
+      image: "/hero/hero-1.jpg",
     },
     {
       title: "Hohwacht",
@@ -37,7 +37,7 @@ export const regions = [
         "Strand",
         "ruhiger Urlaub",
       ],
-      image: "/regionen/hohwacht.jpg",
+      image: "/hero/hero-2.jpg",
     },
     {
       title: "Probstei",
@@ -56,7 +56,7 @@ export const regions = [
         "Natur",
         "Ausflugsziele Probstei",
       ],
-      image: "/regionen/probstei.jpg",
+      image: "/inspiration/probstei-ostsee.webp",
     },
     {
       title: "Scharbeutz",
@@ -75,7 +75,7 @@ export const regions = [
         "Strand",
         "Cafés",
       ],
-      image: "/regionen/scharbeutz.jpg",
+      image: "/hero/hero-3.jpg",
     },
     {
       title: "Kieler Förde",
@@ -94,7 +94,7 @@ export const regions = [
         "Ostsee",
         "Ausflugsziele Kiel",
       ],
-      image: "/regionen/kieler-foerde.jpg",
+      image: "/inspiration/laboe-ostsee.webp",
     },
     {
       title: "Schönberg",
@@ -113,6 +113,6 @@ export const regions = [
         "Natur",
         "Ostseeurlaub",
       ],
-      image: "/regionen/schoenberg.jpg",
+      image: "/inspiration/schoenberger-strand-02.webp",
     },
   ];

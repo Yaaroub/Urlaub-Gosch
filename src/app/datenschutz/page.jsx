@@ -1502,13 +1502,13 @@ export default function DatenschutzPage() {
                   <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">Datenschutzerklärung</a>
                 </li>
                 <li>
-                  <strong>Mapbox</strong> (interaktive Karten) – Mapbox, Inc., USA. Mapbox ist unter dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA erfolgt auf Grundlage des Angemessenheitsbeschlusses (Art. 45 DSGVO).{" "}
-                  <a href="https://www.mapbox.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline">Datenschutzerklärung</a>
-                </li>
-                <li>
                   <strong>Strand-Webcams</strong> – aktuelle Bilder werden direkt von den Servern der Webcam-Betreiber geladen (www.baltic-sea-webcam.de und www.ostsee-blick.com). Angaben zum jeweiligen Betreiber finden Sie in dessen Impressum.
                 </li>
               </ul>
+
+              <p>
+                <strong>Interaktive Karte der Ausflugsziele:</strong> Die Karte auf den Aktivitäten-Seiten wird vollständig von unserem eigenen Server geladen (Kartendaten © OpenStreetMap-Mitwirkende, Open Database License, aufbereitet mit Protomaps). Dabei werden keine Daten an Dritte übermittelt und keine Cookies gesetzt; eine Einwilligung ist dafür nicht erforderlich.
+              </p>
 
               <p>
                 <strong>Wetterdaten</strong> rufen wir serverseitig bei Open-Meteo ab. Dabei wird nur die Position des ausgewählten Ortes übermittelt, nicht Ihre IP-Adresse.

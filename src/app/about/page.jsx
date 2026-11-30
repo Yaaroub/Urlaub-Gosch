@@ -11,6 +11,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Phone,
   ShieldCheck,
   Shirt,
   Sparkles,
@@ -30,20 +31,63 @@ const SITE_URL = (
 const ABOUT_PATH = "/about";
 const ABOUT_URL = `${SITE_URL}${ABOUT_PATH}`;
 
+const OFFICE = {
+  name: "Ostsee-Ferienhausvermietung Birgit Gosch",
+  owner: "Birgit Gosch",
+  street: "Bahnhofstr. 25",
+  postalCode: "24217",
+  city: "Schönberg (Holstein)",
+  region: "Schleswig-Holstein",
+  phoneDisplay: "04344 414415",
+  phoneHref: "tel:+494344414415",
+  phoneSchema: "+49 4344 414415",
+  email: "info@urlaub-gosch.de",
+  mapsHref:
+    "https://www.google.com/maps/dir/?api=1&destination=Bahnhofstr.%2025%2C%2024217%20Sch%C3%B6nberg",
+  facebook: "https://www.facebook.com/Ostseeferienhausvermietung",
+};
+
+/** Holiday places we rent in (same list as the place search of the previous site). */
+const places = [
+  "Kalifornien",
+  "Brasilien",
+  "Schönberger Strand",
+  "Schönberg",
+  "Holm",
+  "Ferienpark Holm",
+  "Wendtorfer Schleuse",
+  "Hohwacht",
+  "Sehlendorf",
+  "Tröndel",
+  "Fargau-Pratjau",
+];
+
+const regionLinks = [
+  { href: "/regionen/probstei", label: "Probstei", text: "Strände, Radwege und Natur" },
+  { href: "/regionen/schoenberg", label: "Schönberg", text: "Unser Heimatort mit Strandabschnitten" },
+  { href: "/regionen/hohwacht", label: "Hohwacht", text: "Ruhiger Küstenort an der Hohwachter Bucht" },
+  { href: "/regionen/kieler-foerde", label: "Kieler Förde", text: "Laboe, Kiel und maritimes Flair" },
+];
+
 export const metadata = {
-  title: "Über Urlaub Gosch | Ferienvermietung an der Ostsee seit 2004",
+  title: "Über uns | Ostsee-Ferienhausvermietung Birgit Gosch in Schönberg (Probstei)",
   description:
-    "Urlaub Gosch steht seit 2004 für persönliche Ferienvermietung und Objektbetreuung an der Ostsee. Mehr als 120 Ferienwohnungen und Ferienhäuser, Gästebetreuung, Reinigung und Service für Eigentümer.",
+    "Ferienhäuser und Ferienwohnungen in Kalifornien, Brasilien, Schönberger Strand, Holm und Hohwacht: Die Ostsee-Ferienhausvermietung Birgit Gosch vermittelt seit 2004 persönlich – Büro und Schlüsselübergabe in Schönberg (Holstein).",
 
   keywords: [
     "Urlaub Gosch",
+    "Ostsee-Ferienhausvermietung Gosch",
+    "Birgit Gosch",
+    "Ferienhausvermietung Schönberg",
+    "Ferienhaus Kalifornien Ostsee",
+    "Ferienhaus Brasilien Ostsee",
+    "Ferienwohnung Schönberger Strand",
+    "Ferienhaus Holm",
+    "Ferienwohnung Hohwacht",
+    "Ferienhaus Probstei",
     "Ferienvermietung Ostsee",
-    "Ferienwohnung Ostsee",
-    "Ferienhaus Ostsee",
     "Ferienimmobilie vermieten",
     "Objektbetreuung Ostsee",
-    "Ferienhausverwaltung Ostsee",
-    "Gästebetreuung Ostsee",
   ],
 
   alternates: {
@@ -51,20 +95,29 @@ export const metadata = {
   },
 
   openGraph: {
-    title: "Über Urlaub Gosch | Ferienvermietung an der Ostsee seit 2004",
+    title: "Über uns | Ostsee-Ferienhausvermietung Birgit Gosch",
     description:
-      "Seit 2004 persönliche Ferienvermietung, Gästebetreuung und professionelle Objektbetreuung an der Ostsee – für Gäste und Eigentümer.",
+      "Seit 2004 persönliche Ferienvermietung in der Probstei an der Ostsee – Ferienhäuser und Ferienwohnungen in Kalifornien, Brasilien, Schönberger Strand, Holm und Hohwacht.",
     url: ABOUT_PATH,
     siteName: "Urlaub Gosch",
     locale: "de_DE",
     type: "website",
+    images: [
+      {
+        url: "/hero/hero.jpeg",
+        width: 1536,
+        height: 1024,
+        alt: "Ferienhaus an der Ostsee in der Probstei",
+      },
+    ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Über Urlaub Gosch | Seit 2004 an der Ostsee",
+    title: "Über uns | Ostsee-Ferienhausvermietung Birgit Gosch",
     description:
-      "Persönliche Ferienvermietung und professionelle Objektbetreuung an der Ostsee – für Gäste und Eigentümer.",
+      "Persönliche Ferienvermietung in der Probstei an der Ostsee – seit 2004, mit Büro in Schönberg (Holstein).",
+    images: ["/hero/hero.jpeg"],
   },
 
   robots: {
@@ -180,6 +233,26 @@ const faqs = [
     answer:
       "Ja. Urlaub Gosch ermöglicht eine flexible Anreise über ein modernes Schlüsseltresor-System. Gäste erhalten die notwendigen Informationen vor ihrer Ankunft.",
   },
+  {
+    question: "Wo befindet sich das Büro der Ostsee-Ferienhausvermietung Gosch?",
+    answer:
+      "Unser Büro ist in der Bahnhofstr. 25, 24217 Schönberg (Holstein). Dort erfolgt auch die Schlüsselübergabe. Telefonisch erreichen Sie uns unter 04344 414415, per E-Mail unter info@urlaub-gosch.de.",
+  },
+  {
+    question: "In welchen Orten an der Ostsee vermietet Urlaub Gosch?",
+    answer:
+      "Unsere Ferienhäuser und Ferienwohnungen liegen vor allem in der Probstei und an der Hohwachter Bucht – unter anderem in Kalifornien, Brasilien, Schönberger Strand, Schönberg, Holm, im Ferienpark Holm, an der Wendtorfer Schleuse sowie in Hohwacht, Sehlendorf, Tröndel und Fargau-Pratjau.",
+  },
+  {
+    question: "Wer steht hinter Urlaub Gosch?",
+    answer:
+      "Urlaub Gosch ist die Ostsee-Ferienhausvermietung von Birgit Gosch – ein kleiner, persönlich geführter Vermittler aus Schönberg in der Probstei. Viele Gäste buchen seit Jahren jedes Jahr wieder bei uns.",
+  },
+  {
+    question: "Kann ich mit Hund Urlaub machen?",
+    answer:
+      "Ja, in ausgewählten Unterkünften. Ob Haustiere erlaubt sind, ist bei jedem Ferienhaus und jeder Ferienwohnung ausgewiesen.",
+  },
 ];
 
 const serviceOfferCatalog = {
@@ -201,30 +274,49 @@ const serviceOfferCatalog = {
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": ["Organization", "LocalBusiness"],
   "@id": `${SITE_URL}/#organization`,
   name: "Urlaub Gosch",
-  alternateName: "Urlaub-GOSCH",
+  legalName: OFFICE.name,
+  alternateName: ["Urlaub-GOSCH", "Ostsee-Ferienhausvermietung Gosch", OFFICE.name],
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
     url: `${SITE_URL}/urlaub-gosch-logo-v2.png`,
   },
+  image: `${SITE_URL}/hero/hero.jpeg`,
   foundingDate: "2004-04-01",
+  founder: {
+    "@type": "Person",
+    name: OFFICE.owner,
+  },
   description:
-    "Urlaub Gosch ist seit 2004 auf Ferienvermietung, Gästebetreuung und die professionelle Betreuung von Ferienimmobilien an der Ostsee spezialisiert.",
-  email: "info@urlaub-gosch.de",
+    "Die Ostsee-Ferienhausvermietung Birgit Gosch vermittelt seit 2004 Ferienhäuser und Ferienwohnungen in der Probstei und an der Hohwachter Bucht und betreut Ferienimmobilien für Eigentümer.",
+  email: OFFICE.email,
+  telephone: OFFICE.phoneSchema,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: OFFICE.street,
+    postalCode: OFFICE.postalCode,
+    addressLocality: OFFICE.city,
+    addressRegion: OFFICE.region,
+    addressCountry: "DE",
+  },
+  hasMap: OFFICE.mapsHref,
+  sameAs: [OFFICE.facebook],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",
-    email: "info@urlaub-gosch.de",
+    email: OFFICE.email,
+    telephone: OFFICE.phoneSchema,
     availableLanguage: ["de"],
   },
   areaServed: [
     {
-      "@type": "Place",
-      name: "Ostseeküste",
+      "@type": "AdministrativeArea",
+      name: "Probstei",
     },
+    ...places.map((name) => ({ "@type": "Place", name })),
     {
       "@type": "AdministrativeArea",
       name: "Schleswig-Holstein",
@@ -371,7 +463,7 @@ export default function AboutPage() {
               <div>
                 <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ead7b4] bg-[#fffaf1] px-4 py-2 text-sm font-semibold text-[#9a6b25]">
                   <Waves className="h-4 w-4" />
-                  Seit 2004 an der Ostsee
+                  Seit 2004 in der Probstei an der Ostsee
                 </div>
 
                 <h1 className="max-w-5xl text-[clamp(3rem,7vw,6.7rem)] font-semibold leading-[0.91] tracking-[-0.075em] text-slate-950">
@@ -382,9 +474,11 @@ export default function AboutPage() {
                 </h1>
 
                 <p className="mt-7 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-                  Urlaub Gosch ist Ihr erfahrener Partner für hochwertige
-                  Ferienunterkünfte, persönliche Gästebetreuung und die
-                  professionelle Betreuung von Ferienimmobilien an der Ostsee.
+                  Urlaub Gosch – die Ostsee-Ferienhausvermietung von Birgit
+                  Gosch aus Schönberg – ist Ihr erfahrener Partner für
+                  Ferienhäuser und Ferienwohnungen in Kalifornien, Brasilien,
+                  Schönberger Strand, Holm und Hohwacht, für persönliche
+                  Gästebetreuung und die Betreuung von Ferienimmobilien.
                 </p>
 
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -626,7 +720,18 @@ export default function AboutPage() {
                 <p>
                   Was 2004 mit der Leidenschaft für Gastfreundschaft und
                   Ferienvermietung begann, hat sich zu einem etablierten
-                  Unternehmen an der Ostsee entwickelt.
+                  Unternehmen an der Ostsee entwickelt. Hinter Urlaub Gosch
+                  steht die Ostsee-Ferienhausvermietung von Birgit Gosch aus
+                  Schönberg – ein kleiner, aber feiner Vermittler von
+                  liebevoll eingerichteten Ferienhäusern und Ferienwohnungen im
+                  Feriengebiet der Probstei in Schleswig-Holstein.
+                </p>
+
+                <p>
+                  Viele unserer Gäste buchen seit mehr als einem Jahrzehnt
+                  jedes Jahr wieder bei uns. Ihr ehrliches Feedback hilft uns,
+                  die Unterkünfte stetig zu verbessern und neuen Gästen bei
+                  der Wahl des passenden Urlaubsdomizils zu helfen.
                 </p>
 
                 <p>
@@ -649,6 +754,85 @@ export default function AboutPage() {
                 sondern als persönlicher Partner.“
               </blockquote>
             </div>
+          </div>
+        </section>
+
+        {/* Places */}
+        <section
+          aria-labelledby="urlaubsorte"
+          className="px-4 pt-20 sm:px-6 lg:px-8 lg:pt-28"
+        >
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-3xl">
+              <SectionLabel>Unsere Urlaubsorte</SectionLabel>
+
+              <h2
+                id="urlaubsorte"
+                className="mt-5 text-4xl font-semibold leading-tight tracking-[-0.055em] sm:text-5xl"
+              >
+                Ferienhäuser in der Probstei
+                <span className="block font-serif font-normal italic text-[#c99a43]">
+                  und an der Hohwachter Bucht.
+                </span>
+              </h2>
+
+              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
+                Unsere Ferienhäuser und Ferienwohnungen liegen in den
+                schönsten Orten zwischen Kieler Förde und Hohwacht – oft nur
+                wenige Schritte vom Ostseestrand entfernt.
+              </p>
+            </div>
+
+            <ul className="mt-8 flex flex-wrap gap-2.5" aria-label="Orte">
+              {places.map((place) => (
+                <li
+                  key={place}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#ead7b4] bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#b9893f]" />
+                  {place}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {regionLinks.map((region) => (
+                <Link
+                  key={region.href}
+                  href={region.href}
+                  className="group rounded-[1.6rem] border border-slate-200 bg-white p-5 shadow-[0_14px_45px_rgba(15,23,42,0.05)] transition-colors duration-200 hover:border-[#dec38e]"
+                >
+                  <p className="text-lg font-semibold tracking-[-0.03em] text-slate-950">
+                    {region.label}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-slate-500">
+                    {region.text}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#9a6b25]">
+                    Region entdecken
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            <p className="mt-6 text-sm text-slate-500">
+              Ausflugstipps für Ihren Urlaub finden Sie in unseren{" "}
+              <Link
+                href="/aktivitaeten"
+                className="font-semibold text-slate-800 underline decoration-[#e8c375] underline-offset-4 hover:text-slate-950"
+              >
+                Aktivitäten und Ausflugszielen
+              </Link>
+              , aktuelle Last-Minute- und Kuschelwochen-Preise unter{" "}
+              <Link
+                href="/offers"
+                className="font-semibold text-slate-800 underline decoration-[#e8c375] underline-offset-4 hover:text-slate-950"
+              >
+                Angebote
+              </Link>
+              .
+            </p>
           </div>
         </section>
 
@@ -676,7 +860,7 @@ export default function AboutPage() {
               {services.map((service) => (
                 <article
                   key={service.title}
-                  className="group rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#dec38e] hover:shadow-[0_25px_75px_rgba(15,23,42,0.09)] sm:p-7"
+                  className="group rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.05)] transition-colors duration-200 hover:border-[#dec38e] sm:p-7"
                 >
                   <div className="grid h-12 w-12 place-items-center rounded-full bg-[#fff4df] text-[#9a6b25] transition group-hover:bg-[#f4d59d] group-hover:text-[#07131f]">
                     <service.icon className="h-5 w-5" />
@@ -845,39 +1029,71 @@ export default function AboutPage() {
                 Die Ostsee steht für Erholung, Freiheit und gemeinsame Zeit.
                 Unsere Ferienunterkünfte sind der Ausgangspunkt für
                 Strandspaziergänge, Fahrradtouren und persönliche
-                Urlaubserlebnisse.
+                Urlaubserlebnisse. Unser Büro liegt mitten in Schönberg – hier
+                erfolgt auch die Schlüsselübergabe, und hier sind wir
+                persönlich für Sie da.
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              {[
-                {
-                  icon: Waves,
-                  text: "Ferienunterkünfte entlang der Ostseeküste",
-                },
-                {
-                  icon: Home,
-                  text: "Apartments, Ferienwohnungen und Ferienhäuser",
-                },
-                {
-                  icon: Clock3,
-                  text: "Persönliche Betreuung und flexible Anreise",
-                },
-              ].map((item) => (
-                <div
-                  key={item.text}
-                  className="flex items-center gap-4 rounded-2xl bg-white/80 p-4 shadow-sm"
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f4d59d] text-[#07131f]">
-                    <item.icon className="h-4 w-4" />
-                  </span>
+            <address className="not-italic">
+              <div className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,0.08)] sm:p-7">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#b9893f]">
+                  Büro &amp; Schlüsselübergabe
+                </p>
+                <p className="mt-3 text-lg font-semibold text-slate-950">
+                  {OFFICE.name}
+                </p>
 
-                  <p className="text-sm font-semibold leading-6 text-slate-700">
-                    {item.text}
-                  </p>
+                <div className="mt-5 space-y-3 text-sm">
+                  <a
+                    href={OFFICE.mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-3 rounded-2xl bg-[#f8fafc] p-3.5 text-slate-700 transition hover:bg-[#fff4df]"
+                  >
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9a6b25]" />
+                    <span>
+                      {OFFICE.street}
+                      <span className="block">
+                        {OFFICE.postalCode} {OFFICE.city}
+                      </span>
+                    </span>
+                  </a>
+
+                  <a
+                    href={OFFICE.phoneHref}
+                    className="flex items-center gap-3 rounded-2xl bg-[#f8fafc] p-3.5 font-semibold text-slate-700 transition hover:bg-[#fff4df]"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-[#9a6b25]" />
+                    {OFFICE.phoneDisplay}
+                  </a>
+
+                  <a
+                    href={`mailto:${OFFICE.email}`}
+                    className="flex items-center gap-3 rounded-2xl bg-[#f8fafc] p-3.5 font-semibold text-slate-700 transition hover:bg-[#fff4df]"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-[#9a6b25]" />
+                    {OFFICE.email}
+                  </a>
                 </div>
-              ))}
-            </div>
+
+                <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-slate-500">
+                  {[
+                    { icon: Waves, text: "Ferienhäuser an der Ostsee" },
+                    { icon: Home, text: "Ferienwohnungen & Apartments" },
+                    { icon: Clock3, text: "Flexible Anreise" },
+                  ].map((item) => (
+                    <span
+                      key={item.text}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#fffaf1] px-3 py-1.5"
+                    >
+                      <item.icon className="h-3.5 w-3.5 text-[#9a6b25]" />
+                      {item.text}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </address>
           </div>
         </section>
 

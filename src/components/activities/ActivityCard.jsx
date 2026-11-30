@@ -20,7 +20,7 @@ export default function ActivityCard({ activity, distanceKm = null, compact = fa
   return (
     <article
       style={style}
-      className="activity-card group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_60px_rgba(15,23,42,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="activity-card group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition-colors duration-200 hover:border-[#dec38e]"
     >
       <GroupArtwork
         group={activity.group}

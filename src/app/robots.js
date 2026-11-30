@@ -8,5 +8,6 @@ export default function robots() {
       ? [{ userAgent: "*", disallow: "/" }]
       : [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/favorites"] }],
     ...(SITE_URL ? { host: SITE_URL } : {}),
+    ...(onVercelHost ? {} : { sitemap: `${SITE_URL || "https://www.urlaub-gosch.de"}/sitemap.xml` }),
   };
 }

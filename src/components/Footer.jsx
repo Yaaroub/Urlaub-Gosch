@@ -587,7 +587,7 @@ export default function Footer() {
                   transition-transform
                   duration-[1200ms]
                   ease-out
-                  group-hover:scale-[1.025]
+                 
                 "
               />
 
