@@ -208,7 +208,7 @@ const organizationJsonLd = {
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/urlaub-gosch-logo.png`,
+    url: `${SITE_URL}/urlaub-gosch-logo-v2.png`,
   },
   foundingDate: "2004-04-01",
   description:

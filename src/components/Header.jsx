@@ -468,11 +468,11 @@ export default function Header() {
             className="flex shrink-0 items-center"
           >
             <Image
-              src="/urlaub-gosch-logo.png"
+              src="/urlaub-gosch-logo-v2.png"
               alt="Urlaub Gosch Logo"
               width={160}
-              height={90}
-              sizes="(max-width: 640px) 112px, 160px"
+              height={103}
+              sizes="(max-width: 640px) 80px, 110px"
               priority
               quality={85}
               className={[

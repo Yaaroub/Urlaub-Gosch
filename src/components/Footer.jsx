@@ -211,13 +211,13 @@ export default function Footer() {
               className="inline-flex"
             >
               <Image
-                src="/urlaub-gosch-logo.png"
+                src="/urlaub-gosch-logo-v2-weiss.png"
                 alt="Urlaub-GOSCH"
                 width={190}
-                height={100}
-                sizes="190px"
+                height={122}
+                sizes="150px"
                 quality={82}
-                className="h-[74px] w-auto object-contain"
+                className="h-[96px] w-auto object-contain"
               />
             </Link>
 

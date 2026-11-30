@@ -315,7 +315,7 @@ function mailLayout({ title, heading, badge, blocks, footerNote }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;"><tr><td align="center" style="padding:24px 12px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
     <tr><td align="center" style="padding:28px 32px 20px 32px;border-bottom:4px solid #0077b6;">
-      <img src="cid:urlaub-gosch-logo" width="180" height="99" alt="Urlaub-GOSCH" style="display:block;border:0;width:180px;height:auto;">
+      <img src="cid:urlaub-gosch-logo" width="180" height="116" alt="Urlaub-GOSCH" style="display:block;border:0;width:180px;height:auto;">
     </td></tr>
     ${badge ? `<tr><td style="padding:24px 32px 0 32px;${FONT}font-size:13px;color:#0077b6;font-weight:bold;">${escapeHtml(badge)}</td></tr>` : ""}
     <tr><td style="padding:${badge ? "6px" : "28px"} 32px 18px 32px;${FONT}font-size:22px;line-height:28px;color:#050b1f;font-weight:bold;">${escapeHtml(heading)}</td></tr>

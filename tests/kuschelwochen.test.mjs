@@ -31,8 +31,22 @@ test("mixed seasonal prices use the average; cent amounts reconcile", () => {
   assert.equal(Math.round(cents.total * 100), base - Math.round(base / 7));
   assert.equal(cents.breakdown.reduce((sum, row) => sum + Math.round(row.discountAmount * 100), 0), Math.round(base / 7));
 });
-test("only exactly seven or fourteen nights and participating properties", () => {
-  for (const nights of [1, 6, 8, 13, 15, 21]) assert.equal(quote({ nights }).result, null);
+test("every full week inside a period gives one free night", () => {
+  for (const nights of [1, 6]) assert.equal(quote({ nights }).result, null);
+  assert.equal(quote({ nights: 8 }).result.freeNights, 1);
+  assert.equal(quote({ nights: 8 }).total, 700);
+  assert.equal(quote({ nights: 13 }).result.freeNights, 1);
+  assert.equal(quote({ nights: 21 }).result.freeNights, 3);
+});
+test("long stay partly inside a period: only the full weeks inside count", () => {
+  // 01.–31.03.2027, period ends 19.03.: 18 nights inside -> 2 free nights at 90 €.
+  const prices = Array.from({ length: 30 }, (_, i) => (i < 19 ? 90 : 110));
+  const result = quote({ arrival: "2027-03-01", nights: 30, prices });
+  assert.equal(result.result.freeNights, 2);
+  assert.equal(result.total, 2920 - 180);
+  assert(result.breakdown.slice(14).every((row) => row.discountType === null && row.price === row.base));
+});
+test("participating properties and periods only", () => {
   assert.equal(quote({ enabled: false }).result, null);
   assert.equal(quote({ windows: [] }).result, null);
 });

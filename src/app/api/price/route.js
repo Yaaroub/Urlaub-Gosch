@@ -115,7 +115,7 @@ export async function POST(req) {
         where: { propertyId: property.id, startDate: { lt: end }, endDate: { gt: start } },
       }),
       prisma.extraCost.findMany({ where: { propertyId: property.id } }),
-      property.kuschelwochenEnabled && [7, 14].includes(nights.length)
+      property.kuschelwochenEnabled && nights.length >= 7
         ? getKuschelwochenPeriods() : Promise.resolve([]),
     ]);
     if (unavailable) return Response.json({ error: "Der Zeitraum ist bereits belegt." }, { status: 409 });
