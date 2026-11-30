@@ -55,7 +55,7 @@ export default function ObjectWorkspace({ children }) {
                 {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {property?.slug && <a href={`/properties/${property.slug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 px-3 text-xs font-semibold text-slate-600 hover:text-teal-800"><Eye className="h-4 w-4" />Vorschau</a>}
+                {property?.slug && <a href={`/unterkuenfte/${property.slug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 px-3 text-xs font-semibold text-slate-600 hover:text-teal-800"><Eye className="h-4 w-4" />Vorschau</a>}
                 <Link href={`/admin/properties?scrollTo=${id}`} scroll={false} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:border-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700"><ArrowLeft className="h-4 w-4" />Zur Objektübersicht</Link>
               </div>
             </div>

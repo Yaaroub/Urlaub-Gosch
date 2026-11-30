@@ -205,9 +205,10 @@ export function confirmationTemplateKey({ kind, requestType, landlord }) {
   return landlord ? "landlord" : "contact";
 }
 
-function stayRows(template, { propertyTitle, arrival, departure }) {
+function stayRows(template, { propertyTitle, arrival, departure, bookingNumber }) {
   if (!template.showStay) return [];
   const rows = [];
+  if (validBookingNumber(bookingNumber)) rows.push(["Buchungsnr.", bookingNumber]);
   if (propertyTitle) rows.push(["Unterkunft", singleLine(propertyTitle, 200)]);
   const from = formatDay(arrival);
   const to = formatDay(departure);
@@ -216,6 +217,15 @@ function stayRows(template, { propertyTitle, arrival, departure }) {
     rows.push(["Abreise", to]);
   }
   return rows;
+}
+
+function validBookingNumber(value) {
+  return typeof value === "string" && /^UG-\d{4}-\d{5,9}$/.test(value);
+}
+
+/** "… ist eingegangen (UG-2026-00123)" so guests can quote it when replying. */
+function confirmationSubject(template, input) {
+  return validBookingNumber(input.bookingNumber) && template.showStay ? `${template.subject} (${input.bookingNumber})` : template.subject;
 }
 
 const IGNORE_NOTE = "Falls Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren oder uns kurz Bescheid geben.";
@@ -397,7 +407,7 @@ export async function sendConfirmationMail(input, fetcher = fetch) {
   return sendMailjet({
     to,
     replyTo: from,
-    subject: template.subject,
+    subject: confirmationSubject(template, input),
     text: confirmationText(input),
     html: confirmationHtml(input),
     inline: [LOGO_ATTACHMENT],

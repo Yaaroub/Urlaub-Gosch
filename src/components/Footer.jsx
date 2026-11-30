@@ -38,11 +38,11 @@ const trustItems = [
 const accommodationLinks = [
   {
     label: "Unterkünfte & Angebote",
-    href: "/offers",
+    href: "/angebote",
   },
   {
     label: "Favoriten",
-    href: "/favorites",
+    href: "/favoriten",
     icon: Heart,
   },
 ];
@@ -50,7 +50,7 @@ const accommodationLinks = [
 const discoverLinks = [
   {
     label: "Regionen & Inspiration",
-    href: "/blog",
+    href: "/inspiration",
   },
   {
     label: "Aktivitäten & Ausflugsziele",
@@ -61,11 +61,11 @@ const discoverLinks = [
 const companyLinks = [
   {
     label: "Über uns",
-    href: "/about",
+    href: "/ueber-uns",
   },
   {
     label: "Kontakt",
-    href: "/contact",
+    href: "/kontakt",
   },
 ];
 
@@ -494,7 +494,7 @@ export default function Footer() {
             </div>
 
             <Link
-              href="/contact"
+              href="/kontakt"
               className="
                 group mt-7
                 inline-flex items-center gap-2
@@ -701,7 +701,7 @@ export default function Footer() {
 
                 <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
                   <Link
-                    href="/contact"
+                    href="/kontakt"
                     className="
                       group/button
                       inline-flex

@@ -15,7 +15,7 @@ export default function InspirationCard({ article, featured = false }) {
       ].join(" ")}
     >
       <Link
-        href={`/blog/${article.slug}`}
+        href={`/inspiration/${article.slug}`}
         className={[
           "relative block overflow-hidden bg-[#07131f]",
           featured ? "min-h-[300px] lg:min-h-[430px]" : "aspect-[16/10]",
@@ -55,7 +55,7 @@ export default function InspirationCard({ article, featured = false }) {
             featured ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl",
           ].join(" ")}
         >
-          <Link href={`/blog/${article.slug}`} className="outline-none hover:text-[#9a6b25] focus-visible:underline">
+          <Link href={`/inspiration/${article.slug}`} className="outline-none hover:text-[#9a6b25] focus-visible:underline">
             {article.shortTitle}
           </Link>
         </h2>
@@ -69,7 +69,7 @@ export default function InspirationCard({ article, featured = false }) {
             {article.places?.slice(0, 2).join(" · ") || "Ostsee"}
           </span>
           <Link
-            href={`/blog/${article.slug}`}
+            href={`/inspiration/${article.slug}`}
             className="inline-flex min-h-10 items-center rounded-full bg-[#07131f] px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800"
           >
             Weiterlesen <ArrowRight aria-hidden="true" className="ml-1.5 h-4 w-4" />

@@ -26,7 +26,7 @@ export default function NotFound() {
           <Link href="/aktivitaeten" className="inline-flex min-h-12 items-center rounded-full border border-white/20 px-6 text-sm font-bold text-white transition hover:bg-white/10">
             Ausflugsziele
           </Link>
-          <Link href="/offers" className="inline-flex min-h-12 items-center rounded-full border border-white/20 px-6 text-sm font-bold text-white transition hover:bg-white/10">
+          <Link href="/angebote" className="inline-flex min-h-12 items-center rounded-full border border-white/20 px-6 text-sm font-bold text-white transition hover:bg-white/10">
             Angebote
           </Link>
         </div>

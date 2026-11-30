@@ -18,14 +18,14 @@ export async function generateMetadata({ params }) {
 
   if (!article) return { title: "Beitrag nicht gefunden | Urlaub Gosch" };
 
-  const url = `${inspirationSite.baseUrl}/blog/${article.slug}`;
+  const url = `${inspirationSite.baseUrl}/inspiration/${article.slug}`;
   const images = article.heroImage ? [{ url: article.heroImage, alt: article.imageAlt || article.shortTitle }] : [];
 
   return {
     title: article.seoTitle,
     description: article.seoDescription,
     keywords: article.keywords,
-    alternates: { canonical: `/blog/${article.slug}` },
+    alternates: { canonical: `/inspiration/${article.slug}` },
     openGraph: {
       type: "article",
       title: article.seoTitle,
@@ -49,7 +49,7 @@ export default async function InspirationDetailPage({ params }) {
   if (!article) notFound();
 
   const related = getRelatedArticles(article);
-  const url = `${inspirationSite.baseUrl}/blog/${article.slug}`;
+  const url = `${inspirationSite.baseUrl}/inspiration/${article.slug}`;
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -74,7 +74,7 @@ export default async function InspirationDetailPage({ params }) {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: inspirationSite.baseUrl },
-      { "@type": "ListItem", position: 2, name: "Inspiration", item: `${inspirationSite.baseUrl}/blog` },
+      { "@type": "ListItem", position: 2, name: "Inspiration", item: `${inspirationSite.baseUrl}/inspiration` },
       { "@type": "ListItem", position: 3, name: article.shortTitle, item: url },
     ],
   };

@@ -40,7 +40,7 @@ export default function LastMinuteTeaser() {
         {items.map((offer) => (
           <Link
             key={offer.id}
-            href={`/properties/${offer.property.slug}`}
+            href={`/unterkuenfte/${offer.property.slug}`}
             className="group relative overflow-hidden rounded-2xl ring-1 ring-black/5 transition hover:ring-rose-400/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
           >
             <LastMinuteBadge discount={offer.discount} />

@@ -27,7 +27,7 @@ import prisma from "@/lib/db";
  */
 export const revalidate = 60;
 
-const PAGE_PATH = "/offers";
+const PAGE_PATH = "/angebote";
 
 const PAGE_TITLE =
   "Last Minute Ostsee | Ferienhäuser & Angebote | Urlaub-GOSCH";
@@ -403,10 +403,10 @@ function StructuredData({ offers }) {
               offer.property || {};
 
             const href = property.slug
-              ? `/properties/${encodeURIComponent(
+              ? `/unterkuenfte/${encodeURIComponent(
                   property.slug,
                 )}`
-              : `/properties/${property.id}`;
+              : `/unterkuenfte/${property.id}`;
 
             return {
               "@type": "ListItem",
@@ -549,7 +549,7 @@ export default async function OffersPage() {
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full border border-amber-200/40"
+              className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full border border-amber-200/60"
             />
 
             <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end lg:p-10 xl:p-12">
@@ -799,10 +799,10 @@ function LastMinuteCard({
     property.title || "Ferienunterkunft";
 
   const href = property.slug
-    ? `/properties/${encodeURIComponent(
+    ? `/unterkuenfte/${encodeURIComponent(
         property.slug,
       )}`
-    : `/properties/${property.id}`;
+    : `/unterkuenfte/${property.id}`;
 
   const image =
     property.images?.[0]?.url ||

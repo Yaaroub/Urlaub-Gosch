@@ -1,4 +1,5 @@
-// Pure helpers for the admin "Anfragen" area (no imports, unit-testable).
+// Pure helpers for the admin "Anfragen" area (no server imports, unit-testable).
+import { parseBookingNumber } from "./booking-number";
 
 export const REQUEST_STATUSES = ["PENDING", "APPROVED", "DECLINED"];
 export const PAGE_SIZE = 25;
@@ -24,6 +25,9 @@ export function buildListWhere({ status, q }) {
       { guestEmail: { contains: q, mode: "insensitive" } },
       { property: { title: { contains: q, mode: "insensitive" } } },
     ];
+    // Booking number such as "UG-2026-00123" → that one request.
+    const number = parseBookingNumber(q);
+    if (number) where.OR.push({ id: number.id });
   }
   return where;
 }

@@ -2,6 +2,7 @@ import prisma from "@/lib/db";
 import { sendConfirmationMail, sendInquiryMail } from "@/lib/mailjet-mail";
 import { bookingFieldProblem, bookingRequestDetails, checkInquiryRequest, readInquiryJson, validInquiry } from "@/lib/public-inquiry";
 import { logError } from "@/lib/safe-log";
+import { bookingNumber } from "@/lib/booking-number";
 
 function dateOnly(input) {
   if (typeof input !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input)) return new Date(NaN);
@@ -133,10 +134,13 @@ export async function POST(req) {
       },
     });
 
+    const number = bookingNumber(request);
+
     let notificationSent = false;
     try {
         const text = `
 Neue unverbindliche ${kindLabel} (PENDING)
+Buchungsnummer: ${number}
 
 Objekt:  ${property.title}
 Ort:     ${property.location ?? "-"}
@@ -173,6 +177,7 @@ Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
         badge: property.title,
         sections: [
           { title: "Aufenthalt", rows: [
+            ["Buchungsnr.", number],
             ["Unterkunft", property.title], ["Ort", property.location],
             ["Anreise", fmtGermanDate(start)], ["Abreise", fmtGermanDate(end)],
             ["Nächte", String(nights)],
@@ -192,7 +197,7 @@ Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
         notice: "Die Tage sind im Kalender noch NICHT blockiert. Bitte im Admin-Bereich prüfen und gegebenenfalls eine Buchung anlegen.",
         action: /^https:\/\/[^/\s]+$/i.test(siteUrl) ? { label: "Anfrage im Admin-Bereich öffnen", href: `${siteUrl}/admin/anfragen` } : null,
       };
-      await sendInquiryMail({ subject: `Neue ${kindLabel} – ${property.title}`, text, replyTo: email.trim(), reference: `booking-request-${request.id}`, layout });
+      await sendInquiryMail({ subject: `Neue ${kindLabel} ${number} – ${property.title}`, text, replyTo: email.trim(), reference: `booking-request-${request.id}`, layout });
       notificationSent = true;
     } catch (error) {
       console.error("Booking notification failed; request saved:", request.id, /^[A-Z0-9_]+$/.test(error?.message || "") ? error.message : "MAIL_SEND_FAILED");
@@ -204,13 +209,13 @@ Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
     try {
       confirmationSent = Boolean(await sendConfirmationMail({
         to: email.trim(), kind: "booking", requestType: details.requestType,
-        propertyTitle: property.title, arrival: start, departure: end, reference: `booking-request-${request.id}`,
+        propertyTitle: property.title, arrival: start, departure: end, bookingNumber: number, reference: `booking-request-${request.id}`,
       }));
     } catch (error) {
       console.error("Booking confirmation failed:", request.id, /^[A-Z0-9_]+$/.test(error?.message || "") ? error.message : "MAIL_SEND_FAILED");
     }
 
-    return Response.json({ ok: true, requestId: request.id, notificationSent, confirmationSent });
+    return Response.json({ ok: true, requestId: request.id, bookingNumber: number, notificationSent, confirmationSent });
   } catch (e) {
     logError("POST /api/booking-request error:", e);
     return Response.json(

@@ -385,7 +385,7 @@ export default function SearchForm({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-6 text-sm font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-md hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/70 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-6 text-sm font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-md hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/60 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           {isPending ? "Suche läuft …" : "Unterkünfte finden"}

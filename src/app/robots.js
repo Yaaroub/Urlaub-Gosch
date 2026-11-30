@@ -6,7 +6,7 @@ export default function robots() {
   return {
     rules: onVercelHost
       ? [{ userAgent: "*", disallow: "/" }]
-      : [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/favorites"] }],
+      : [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/favoriten"] }],
     ...(SITE_URL ? { host: SITE_URL } : {}),
     ...(onVercelHost ? {} : { sitemap: `${SITE_URL || "https://www.urlaub-gosch.de"}/sitemap.xml` }),
   };

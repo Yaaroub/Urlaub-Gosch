@@ -644,7 +644,7 @@ export default function HomeHero({
               {/* Secondary */}
 
               <Link
-                href="/offers"
+                href="/angebote"
                 className="
                   inline-flex
 

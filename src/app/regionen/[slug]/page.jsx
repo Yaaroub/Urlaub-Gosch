@@ -180,7 +180,7 @@ export default async function RegionDetailPage({ params }) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Startseite", item: `${SITE_URL}/` },
-        { "@type": "ListItem", position: 2, name: "Inspiration", item: `${SITE_URL}/blog` },
+        { "@type": "ListItem", position: 2, name: "Inspiration", item: `${SITE_URL}/inspiration` },
         { "@type": "ListItem", position: 3, name: region.title, item: url },
       ],
     },
@@ -225,7 +225,7 @@ export default async function RegionDetailPage({ params }) {
               <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-white/60">
                 <Link href="/" className="hover:text-white">Startseite</Link>
                 <span aria-hidden="true">/</span>
-                <Link href="/blog" className="hover:text-white">Inspiration</Link>
+                <Link href="/inspiration" className="hover:text-white">Inspiration</Link>
                 <span aria-hidden="true">/</span>
                 <span className="font-medium text-white/90">{region.title}</span>
               </nav>
@@ -368,7 +368,7 @@ export default async function RegionDetailPage({ params }) {
                 {properties.map((property) => (
                   <Link
                     key={property.id}
-                    href={`/properties/${encodeURIComponent(property.slug)}`}
+                    href={`/unterkuenfte/${encodeURIComponent(property.slug)}`}
                     className="group overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_14px_45px_rgba(15,23,42,0.06)] transition-colors duration-200 hover:border-[#dec38e]"
                   >
                     <div className="relative aspect-[4/3] bg-slate-100">
@@ -482,7 +482,7 @@ export default async function RegionDetailPage({ params }) {
                 {articles.map((article) => (
                   <Link
                     key={article.slug}
-                    href={`/blog/${article.slug}`}
+                    href={`/inspiration/${article.slug}`}
                     className="group overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm transition-colors duration-200 hover:border-[#dec38e]"
                   >
                     <div className="relative aspect-[16/10] bg-[#07131f]">

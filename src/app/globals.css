@@ -338,3 +338,11 @@ body {
 .maplibregl-ctrl-group button:focus-visible {
   box-shadow: inset 0 0 0 2px #c99a43;
 }
+/* Contact form: extra details appear only for the chosen topic ("Worum geht es?").
+   Pure CSS, so it also works before JavaScript has loaded. */
+.contact-topic-section { display: none; }
+.contact-fields:has([name="topic"][value="allgemein"]:checked) [data-topics~="allgemein"],
+.contact-fields:has([name="topic"][value="aufenthalt"]:checked) [data-topics~="aufenthalt"],
+.contact-fields:has([name="topic"][value="vermieten"]:checked) [data-topics~="vermieten"] {
+  display: grid;
+}

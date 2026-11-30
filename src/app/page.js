@@ -700,7 +700,7 @@ export default async function HomePage(
                           property.title,
 
                         url:
-                          `${siteUrl}/properties/${property.slug}`,
+                          `${siteUrl}/unterkuenfte/${property.slug}`,
                       }),
                     ),
               },
@@ -1522,7 +1522,7 @@ export default async function HomePage(
                 "
               >
                 <Link
-                  href="/about"
+                  href="/ueber-uns"
                   className="
                     group
                     inline-flex
@@ -1556,7 +1556,7 @@ export default async function HomePage(
 
 
                 <Link
-                  href="/contact"
+                  href="/kontakt"
                   className="
                     inline-flex
                     min-h-11
@@ -1851,7 +1851,7 @@ export default async function HomePage(
 
 
             <Link
-              href="/about"
+              href="/ueber-uns"
               className="
                 group
                 inline-flex

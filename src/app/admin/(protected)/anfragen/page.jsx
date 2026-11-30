@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { splitRequestMessage } from "@/lib/booking-requests-admin";
+import { bookingNumber } from "@/lib/booking-number";
 
 const TABS = [
   ["ALL", "Alle"],
@@ -238,7 +239,7 @@ export default function AdminRequestsPage() {
               value={query}
               maxLength={100}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name, E-Mail, Objekt …"
+              placeholder="Name, E-Mail, Objekt, Buchungsnr. …"
               className="min-h-10 w-56 rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
             />
           </label>
@@ -342,6 +343,9 @@ function RequestItem({ item, canEdit, busy, selected, onToggle, onStatus, onDele
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold tracking-wide text-slate-700 select-all">
+              {bookingNumber(item)}
+            </span>
             <h2 className="font-semibold text-slate-950">{item.guestName || "Ohne Namen"}</h2>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${STATUS_STYLE[item.status]}`}>
               {STATUS_LABEL[item.status]}
@@ -351,7 +355,7 @@ function RequestItem({ item, canEdit, busy, selected, onToggle, onStatus, onDele
 
           <p className="mt-1 text-sm text-slate-700">
             {item.property ? (
-              <a href={`/properties/${item.property.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-teal-800 hover:underline">
+              <a href={`/unterkuenfte/${item.property.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-teal-800 hover:underline">
                 {item.property.title} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (

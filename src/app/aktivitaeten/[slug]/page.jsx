@@ -508,7 +508,7 @@ function NearbyProperty({ property }) {
 
   return (
     <Link
-      href={`/properties/${property.slug}`}
+      href={`/unterkuenfte/${property.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition-colors duration-200 hover:border-[#dec38e] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">

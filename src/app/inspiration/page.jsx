@@ -11,13 +11,13 @@ export const metadata = {
   title: "Inspiration für deinen Ostseeurlaub | Urlaub Gosch",
   description:
     "Regionen, Ausflugsziele und Urlaubstipps rund um Probstei, Kieler Förde, Hohwacht und die Ostsee – kompakt und praktisch für deine Urlaubsplanung.",
-  alternates: { canonical: "/blog" },
+  alternates: { canonical: "/inspiration" },
   openGraph: {
     title: "Ostsee-Inspiration: Regionen & Ausflugstipps | Urlaub Gosch",
     description:
       "Entdecke Küstenorte, Natur, Familienziele, Kultur und Ausflugstipps für deinen Urlaub an der Ostsee.",
     type: "website",
-    url: `${inspirationSite.baseUrl}/blog`,
+    url: `${inspirationSite.baseUrl}/inspiration`,
   },
 };
 
@@ -30,12 +30,12 @@ export default function InspirationPage() {
     "@type": "CollectionPage",
     name: "Inspiration für den Ostseeurlaub",
     description: metadata.description,
-    url: `${inspirationSite.baseUrl}/blog`,
+    url: `${inspirationSite.baseUrl}/inspiration`,
     isPartOf: { "@type": "WebSite", name: inspirationSite.name, url: inspirationSite.baseUrl },
     hasPart: inspirationArticles.map((article) => ({
       "@type": "Article",
       headline: article.title,
-      url: `${inspirationSite.baseUrl}/blog/${article.slug}`,
+      url: `${inspirationSite.baseUrl}/inspiration/${article.slug}`,
     })),
   };
 

@@ -42,17 +42,23 @@ const nextConfig = {
   // search rankings working after the switch (301 = moved permanently).
   async redirects() {
     return [
-      { source: "/%C3%BCber-uns%E2%80%A6", destination: "/about", permanent: true },
-      { source: "/über-uns…", destination: "/about", permanent: true },
-      { source: "/ueber-uns", destination: "/about", permanent: true },
-      { source: "/über-uns", destination: "/about", permanent: true },
-      { source: "/kontakt", destination: "/contact", permanent: true },
+      { source: "/%C3%BCber-uns%E2%80%A6", destination: "/ueber-uns", permanent: true },
+      { source: "/über-uns…", destination: "/ueber-uns", permanent: true },
+      { source: "/über-uns", destination: "/ueber-uns", permanent: true },
       { source: "/unsere-agb", destination: "/agb", permanent: true },
       { source: "/haftungsausschluss-datenschutzerkl%C3%A4rung", destination: "/datenschutz", permanent: true },
       { source: "/haftungsausschluss-datenschutzerklärung", destination: "/datenschutz", permanent: true },
-      { source: "/last-minute-angebote", destination: "/offers", permanent: true },
+      { source: "/last-minute-angebote", destination: "/angebote", permanent: true },
       { source: "/ausflugsziele", destination: "/aktivitaeten", permanent: true },
       { source: "/die-region", destination: "/regionen/probstei", permanent: true },
+      // English paths of this site before all addresses were switched to German.
+      { source: "/about", destination: "/ueber-uns", permanent: true },
+      { source: "/contact", destination: "/kontakt", permanent: true },
+      { source: "/offers", destination: "/angebote", permanent: true },
+      { source: "/favorites", destination: "/favoriten", permanent: true },
+      { source: "/blog", destination: "/inspiration", permanent: true },
+      { source: "/blog/:slug", destination: "/inspiration/:slug", permanent: true },
+      { source: "/properties/:slug", destination: "/unterkuenfte/:slug", permanent: true },
     ];
   },
   async headers() {
@@ -97,6 +103,8 @@ const nextConfig = {
   images: {
     deviceSizes: [360, 640, 768, 1024, 1280, 1536, 1920, 2560, 3840],
     imageSizes: [96, 160, 256, 384, 640],
+    // Every quality value used in src/ must be listed here (required from Next 16).
+    qualities: [70, 72, 74, 75, 76, 78, 80, 82, 85, 90],
     // Only our own image sources; foreign hosts could otherwise use the image optimizer at our cost.
     remotePatterns: IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
     formats: ["image/avif", "image/webp"],

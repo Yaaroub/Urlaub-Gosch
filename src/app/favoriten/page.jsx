@@ -352,7 +352,7 @@ function FavoritePropertyCard({ property }) {
     <article className="group overflow-hidden rounded-[1.9rem] border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-[box-shadow,border-color] duration-300 hover:border-slate-200/90 hover:shadow-[0_12px_30px_rgba(15,23,42,0.065)]">
       <div className="relative">
         <Link
-          href={`/properties/${property.slug}`}
+          href={`/unterkuenfte/${property.slug}`}
           className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
         >
           <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
@@ -393,7 +393,7 @@ function FavoritePropertyCard({ property }) {
 
       <div className="p-5 sm:p-6">
         <Link
-          href={`/properties/${property.slug}`}
+          href={`/unterkuenfte/${property.slug}`}
           className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
         >
           <h3 className="line-clamp-2 text-[1.15rem] font-semibold leading-snug tracking-[-0.025em] text-[#07131f] sm:text-xl">
@@ -438,7 +438,7 @@ function FavoritePropertyCard({ property }) {
 
         <div className="mt-5 border-t border-slate-100 pt-4">
           <Link
-            href={`/properties/${property.slug}`}
+            href={`/unterkuenfte/${property.slug}`}
             className="group/link flex items-center justify-between gap-4 rounded-xl py-1 text-sm font-bold text-[#07131f] outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
           >
             <span>Unterkunft ansehen</span>

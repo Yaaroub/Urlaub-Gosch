@@ -28,7 +28,7 @@ const SITE_URL = (
   .trim()
   .replace(/\/+$/, "");
 
-const ABOUT_PATH = "/about";
+const ABOUT_PATH = "/ueber-uns";
 const ABOUT_URL = `${SITE_URL}${ABOUT_PATH}`;
 
 const OFFICE = {
@@ -491,7 +491,7 @@ export default function AboutPage() {
                   </Link>
 
                   <Link
-                    href="/contact"
+                    href="/kontakt"
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-7 py-4 text-sm font-bold text-slate-900 transition hover:border-slate-400 hover:bg-slate-50"
                   >
                     <Mail className="h-4 w-4" />
@@ -826,7 +826,7 @@ export default function AboutPage() {
               </Link>
               , aktuelle Last-Minute- und Kuschelwochen-Preise unter{" "}
               <Link
-                href="/offers"
+                href="/angebote"
                 className="font-semibold text-slate-800 underline decoration-[#e8c375] underline-offset-4 hover:text-slate-950"
               >
                 Angebote
@@ -960,7 +960,7 @@ export default function AboutPage() {
                 </ul>
 
                 <Link
-                  href="/contact"
+                  href="/kontakt"
                   className="group mt-9 inline-flex items-center gap-2 rounded-full bg-[#f4d59d] px-6 py-3.5 text-sm font-bold text-[#07131f] transition hover:-translate-y-0.5 hover:bg-[#f7dfb3]"
                 >
                   Zusammenarbeit anfragen
@@ -1115,7 +1115,7 @@ export default function AboutPage() {
               </p>
 
               <Link
-                href="/contact"
+                href="/kontakt"
                 className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-slate-950"
               >
                 Kontakt aufnehmen
@@ -1189,7 +1189,7 @@ export default function AboutPage() {
                 </Link>
 
                 <Link
-                  href="/contact"
+                  href="/kontakt"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10"
                 >
                   <Mail className="h-4 w-4" />

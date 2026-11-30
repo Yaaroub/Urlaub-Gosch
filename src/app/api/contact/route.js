@@ -16,6 +16,52 @@ function rememberSent(key, now = Date.now()) {
   recentlySent.set(key, now);
 }
 
+// What the guest is contacting us about. Booking and information requests are
+// made on each property page (/api/booking-request), not here. Each topic only
+// asks for (and only accepts) the details needed for it.
+const TOPICS = {
+  allgemein: "Allgemeine Frage",
+  aufenthalt: "Bestehende Buchung",
+  vermieten: "Unterkunft vermieten",
+};
+const LANDLORD_TYPES = { ferienwohnung: "Ferienwohnung", ferienhaus: "Ferienhaus", mehrere: "Mehrere Unterkünfte" };
+
+function readTopicDetails(data) {
+  const topic = Object.hasOwn(TOPICS, data.topic) ? data.topic : "allgemein";
+  const fail = (field, label) => ({ error: `Bitte prüfen Sie das Feld „${label}“.`, field });
+  const line = (field, label, max) => {
+    const value = data[field] ?? "";
+    if (typeof value !== "string" || /[\r\n\0]/.test(value) || value.trim().length > max) throw fail(field, label);
+    return value.trim();
+  };
+  try {
+    const preference = data.contactPreference === "phone" ? "Telefon (Rückruf)" : "E-Mail";
+    if (data.contactPreference === "phone" && !data.phone) {
+      return { error: "Für einen Rückruf benötigen wir Ihre Telefonnummer.", field: "phone" };
+    }
+    const sections = [];
+
+    if (topic === "aufenthalt") {
+      sections.push({ title: "Buchung", rows: [
+        ["Buchungsnr.", line("bookingRef", "Buchungsnummer", 100)],
+        ["Unterkunft", line("bookingProperty", "Unterkunft", 200)],
+      ] });
+    }
+
+    if (topic === "vermieten") {
+      sections.push({ title: "Unterkunft zur Vermietung", rows: [
+        ["Ort", line("landlordLocation", "Ort der Unterkunft", 150)],
+        ["Art", LANDLORD_TYPES[data.landlordType] || null],
+      ] });
+    }
+
+    return { topic, preference, sections };
+  } catch (error) {
+    if (error && error.field) return error;
+    throw error;
+  }
+}
+
 export async function POST(req) {
   const rejected = checkInquiryRequest(req);
   if (rejected) return Response.json({ error: "Anfrage nicht möglich. Bitte versuchen Sie es später erneut." }, { status: rejected });
@@ -34,22 +80,31 @@ export async function POST(req) {
   if (data.privacyAccepted !== true) return Response.json({ error: "Bitte bestätigen Sie den Datenschutzhinweis unter Ihrer Nachricht.", field: "privacyAccepted", code: "PRIVACY_REQUIRED" }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return Response.json({ error: "Bitte geben Sie eine vollständige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.", field: "email", code: "INVALID_EMAIL" }, { status: 400 });
   if (typeof data.submissionId !== "string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(data.submissionId)) return Response.json({ error: "Das Formular konnte nicht zugeordnet werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut.", code: "INVALID_SUBMISSION" }, { status: 400 });
-  const type = data.isLandlordProspect === true ? "Vermieter-Interessent" : "Kontaktanfrage";
-  const text = `${type}\n\nName: ${data.name.trim()}\nE-Mail: ${data.email.trim()}\nTelefon: ${data.phone || "-"}\nBetreff: ${data.customSubject || "-"}\n\n${data.message.trim()}`;
+  const details = readTopicDetails(data);
+  if (details.error) return Response.json({ error: details.error, field: details.field, code: "INVALID_FIELD" }, { status: 400 });
+  const landlord = data.isLandlordProspect === true || details.topic === "vermieten";
+  data.isLandlordProspect = landlord;
+  const type = landlord ? "Vermieter-Interessent" : "Kontaktanfrage";
+  const detailText = details.sections.flatMap(({ title, rows }) => {
+    const visible = rows.filter(([, value]) => value);
+    return visible.length ? ["", `${title}:`, ...visible.map(([label, value]) => `${label}: ${value}`)] : [];
+  }).join("\n");
+  const text = `${type}\n\nAnliegen: ${TOPICS[details.topic]}\nName: ${data.name.trim()}\nE-Mail: ${data.email.trim()}\nTelefon: ${data.phone || "-"}\nRückmeldung per: ${details.preference}\nBetreff: ${data.customSubject || "-"}${detailText}\n\n${data.message.trim()}`;
   const sentKey = createHash("sha256").update(`${data.submissionId.toLowerCase()}\n${text}`).digest("hex");
   if (alreadySent(sentKey)) return Response.json({ ok: true });
   try {
     // Neutral subject: no guest name or guest subject (kept in provider statistics).
     const layout = {
-      heading: data.isLandlordProspect === true ? "Neuer Vermieter-Interessent" : "Neue Kontaktanfrage",
+      heading: landlord ? "Neuer Vermieter-Interessent" : "Neue Kontaktanfrage",
       badge: "Kontaktformular",
       sections: [{ title: "Absender", rows: [
         ["Name", data.name.trim()],
         ["E-Mail", data.email.trim(), `mailto:${data.email.trim()}`],
         ["Telefon", data.phone, data.phone ? `tel:${data.phone.replace(/[^\d+]/g, "")}` : null],
+        ["Rückmeldung per", details.preference],
+        ["Anliegen", TOPICS[details.topic]],
         ["Betreff", data.customSubject],
-        ["Anliegen", data.isLandlordProspect === true ? "Möchte eine Unterkunft vermieten" : null],
-      ] }],
+      ] }, ...details.sections],
       message: data.message.trim(),
       action: { label: "Antworten", href: `mailto:${data.email.trim()}` },
     };
@@ -62,7 +117,7 @@ export async function POST(req) {
   }
   // Automatic confirmation of receipt (fixed texts only); never fails the request.
   try {
-    await sendConfirmationMail({ to: data.email.trim(), kind: "contact", landlord: data.isLandlordProspect === true, reference: `contact-${data.submissionId.toLowerCase()}` });
+    await sendConfirmationMail({ to: data.email.trim(), kind: "contact", landlord, reference: `contact-${data.submissionId.toLowerCase()}` });
   } catch (error) {
     console.error("Contact confirmation failed:", /^[A-Z0-9_]+$/.test(error?.message || "") ? error.message : "MAIL_SEND_FAILED");
   }

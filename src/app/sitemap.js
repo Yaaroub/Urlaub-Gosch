@@ -21,11 +21,11 @@ export const revalidate = 3600;
 
 const STATIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "daily" },
-  { path: "/offers", priority: 0.9, changeFrequency: "daily" },
-  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/angebote", priority: 0.9, changeFrequency: "daily" },
+  { path: "/ueber-uns", priority: 0.8, changeFrequency: "monthly" },
   { path: "/aktivitaeten", priority: 0.7, changeFrequency: "weekly" },
-  { path: "/blog", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
+  { path: "/inspiration", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/kontakt", priority: 0.6, changeFrequency: "yearly" },
   { path: "/agb", priority: 0.2, changeFrequency: "yearly" },
   { path: "/impressum", priority: 0.2, changeFrequency: "yearly" },
   { path: "/datenschutz", priority: 0.2, changeFrequency: "yearly" },
@@ -53,7 +53,7 @@ export default async function sitemap() {
     ...properties
       .filter((property) => property.slug)
       .map((property) =>
-        entry(`/properties/${encodeURIComponent(property.slug)}`, {
+        entry(`/unterkuenfte/${encodeURIComponent(property.slug)}`, {
           lastModified: property.updatedAt || now,
           changeFrequency: "weekly",
           priority: 0.9,
@@ -64,7 +64,7 @@ export default async function sitemap() {
     ),
     ...inspirationArticles
       .filter((article) => article.slug)
-      .map((article) => entry(`/blog/${article.slug}`, { changeFrequency: "monthly", priority: 0.5 })),
+      .map((article) => entry(`/inspiration/${article.slug}`, { changeFrequency: "monthly", priority: 0.5 })),
     ...activities
       .filter((activity) => activity.slug)
       .map((activity) =>

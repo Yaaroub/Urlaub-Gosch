@@ -521,7 +521,7 @@ export default function PropertyGridClient({
                   )}
 
                   <Link
-                    href={`/properties/${property.slug}${arrival && departure ? `?arrival=${arrival}&departure=${departure}` : ""}`}
+                    href={`/unterkuenfte/${property.slug}${arrival && departure ? `?arrival=${arrival}&departure=${departure}` : ""}`}
                     className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
                   >
                     <div className="relative overflow-hidden bg-slate-100">

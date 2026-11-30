@@ -882,7 +882,7 @@ export async function generateMetadata({
     );
 
   const canonicalPath =
-    `/properties/${encodeURIComponent(
+    `/unterkuenfte/${encodeURIComponent(
       property.slug,
     )}`;
 
@@ -1062,7 +1062,7 @@ export default async function PropertyPage({
   -------------------------------------------------------------------------- */
 
   const canonicalPath =
-    `/properties/${encodeURIComponent(
+    `/unterkuenfte/${encodeURIComponent(
       property.slug,
     )}`;
 

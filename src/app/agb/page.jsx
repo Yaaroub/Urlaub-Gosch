@@ -375,7 +375,7 @@ export default function AgbPage() {
               </div>
 
               <Link
-                href="/contact"
+                href="/kontakt"
                 className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#07131f] px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
               >
                 Kontakt aufnehmen

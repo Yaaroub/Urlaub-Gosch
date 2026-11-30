@@ -185,6 +185,7 @@ export default function BookingBox({ propertyId }) {
 
       setMessage({
         type: "ok",
+        bookingNumber: typeof data.bookingNumber === "string" ? data.bookingNumber : null,
         text:
           requestType === "booking"
             ? "Ihre Buchungsanfrage wurde erfolgreich übermittelt. Die ausgewählten Tage sind noch nicht fest gebucht – wir prüfen Ihre Anfrage und melden uns."
@@ -407,7 +408,18 @@ export default function BookingBox({ propertyId }) {
             ) : (
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             )}
-            <span>{message.text}</span>
+            <span>
+              {message.text}
+              {message.bookingNumber && (
+                <span className="mt-1.5 block">
+                  Ihre Buchungsnummer:{" "}
+                  <strong className="select-all font-mono tracking-wide">{message.bookingNumber}</strong>
+                  <span className="block text-xs text-emerald-700/80">
+                    Bitte bei Rückfragen angeben – sie steht auch in Ihrer Bestätigungs-E-Mail.
+                  </span>
+                </span>
+              )}
+            </span>
           </div>
         )}
 

@@ -85,7 +85,7 @@ export default function InspirationArticle({ article, related = [] }) {
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/60">
             <Link href="/" className="hover:text-white">Home</Link>
             <span aria-hidden="true">/</span>
-            <Link href="/blog" className="hover:text-white">Inspiration</Link>
+            <Link href="/inspiration" className="hover:text-white">Inspiration</Link>
             <span aria-hidden="true">/</span>
             <span className="text-white/90">{article.shortTitle}</span>
           </nav>
@@ -248,7 +248,7 @@ export default function InspirationArticle({ article, related = [] }) {
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f4d59d]">Passende Unterkunft</p>
             <p className="mt-3 text-xl font-bold tracking-tight">Ostseeurlaub direkt weiterplanen</p>
             <p className="mt-2 text-sm leading-6 text-white/65">Finde Ferienhäuser und Ferienwohnungen für deinen Aufenthalt.</p>
-            <Link href="/offers" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#f4d59d] px-5 py-3 text-sm font-bold text-[#07131f] transition hover:bg-white">
+            <Link href="/angebote" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#f4d59d] px-5 py-3 text-sm font-bold text-[#07131f] transition hover:bg-white">
               Unterkünfte ansehen
             </Link>
           </div>

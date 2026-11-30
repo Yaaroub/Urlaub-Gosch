@@ -32,11 +32,11 @@ import {
 } from "lucide-react";
 
 const NAV = [
-  { href: "/offers", label: "Angebote" },
-  { href: "/blog", label: "Inspiration" },
+  { href: "/angebote", label: "Angebote" },
+  { href: "/inspiration", label: "Inspiration" },
   { href: "/aktivitaeten", label: "Aktivitäten" },
-  { href: "/about", label: "Über uns" },
-  { href: "/contact", label: "Kontakt" },
+  { href: "/ueber-uns", label: "Über uns" },
+  { href: "/kontakt", label: "Kontakt" },
 ];
 
 const HEADER_WEATHER_PLACES = [
@@ -583,7 +583,7 @@ export default function Header() {
 
             {/* Favoriten – bewusst nur als Icon */}
             <Link
-              href="/favorites"
+              href="/favoriten"
               aria-label="Favoriten"
               onClick={() => {
                 setWebcamsOpen(false);

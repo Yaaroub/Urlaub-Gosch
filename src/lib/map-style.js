@@ -37,7 +37,7 @@ const flavor = {
   railway: "#b7b0a2",
   boundaries: "#c9bfa9",
   ocean_label: "#5a7a8c",
-  city_label: "#07131f",
+  city_label: "#0a3170",
   city_label_halo: "#f4f0e8",
   subplace_label: "#4b5563",
   subplace_label_halo: "#f4f0e8",

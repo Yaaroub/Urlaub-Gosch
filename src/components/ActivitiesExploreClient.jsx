@@ -362,7 +362,7 @@ function CompactProperty({ property }) {
   const image = property.images?.[0]?.url || null;
   return (
     <Link
-      href={`/properties/${property.slug}`}
+      href={`/unterkuenfte/${property.slug}`}
       className="flex items-center gap-3 rounded-2xl border border-slate-100 p-2 transition hover:border-slate-200 hover:bg-slate-50"
     >
       <span className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">
