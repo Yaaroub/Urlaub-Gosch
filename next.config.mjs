@@ -3,6 +3,82 @@ import { BLOB_IMAGE_HOST, IMAGE_HOSTS } from "./src/lib/image-hosts.mjs";
 const isProd = process.env.NODE_ENV === "production";
 
 /**
+ * Old address -> new address. Addresses with umlauts are listed twice:
+ * once as typed and once percent-encoded, as browsers and Google send them.
+ */
+function oldPage(source, destination) {
+  const encoded = encodeURI(source);
+  return [...new Set([source, encoded])].map((path) => ({ source: path, destination, permanent: true }));
+}
+
+// Pages of the old Drupal site (found via the web archive) that have no exact
+// counterpart: they lead to the closest new page instead of an error page.
+const OLD_PAGES = [
+  // Places and regions
+  ...oldPage("/schönberger-strand", "/regionen/schoenberg"),
+  ...oldPage("/schönberg", "/regionen/schoenberg"),
+  ...oldPage("/schönberg-und-schönberger-strand", "/regionen/schoenberg"),
+  ...oldPage("/schoenberg", "/regionen/schoenberg"),
+  ...oldPage("/brasilien-kalifornien", "/regionen/probstei"),
+  ...oldPage("/heidkate", "/regionen/probstei"),
+  ...oldPage("/probstei", "/regionen/probstei"),
+  ...oldPage("/hohwacht", "/regionen/hohwacht"),
+  ...oldPage("/laboe", "/regionen/kieler-foerde"),
+  ...oldPage("/laboe-0", "/regionen/kieler-foerde"),
+  ...oldPage("/laboe-webcam", "/regionen/kieler-foerde"),
+  // Accommodation lists by place -> search on the home page
+  { source: "/ferienhaeuser/:ort", destination: "/?location=:ort", permanent: true },
+  { source: "/ferienwohnungen/:ort", destination: "/?location=:ort", permanent: true },
+  { source: "/ferienhaussuche/:path*", destination: "/", permanent: true },
+  { source: "/suchen", destination: "/", permanent: true },
+  { source: "/search/:path*", destination: "/", permanent: true },
+  ...oldPage("/neue-ferienhäuser", "/"),
+  ...oldPage("/urlaub-mit-kind-und-kegel", "/"),
+  ...oldPage("/ostsee-kuschelwochen", "/?kuschelwochen=1"),
+  ...oldPage("/last-minute", "/angebote"),
+  ...oldPage("/unsere-angebote", "/angebote"),
+  ...oldPage("/unterseite-angebote", "/angebote"),
+  // Guests, owners, company
+  ...oldPage("/kontaktformular", "/kontakt"),
+  ...oldPage("/informationen-für-vermieter", "/kontakt?anliegen=vermieten"),
+  ...oldPage("/informationen-für-gäste", "/ueber-uns"),
+  ...oldPage("/informationen-fuer-unsere-gaeste", "/ueber-uns"),
+  ...oldPage("/kleine-besonderheiten-für-unsere-gäste", "/ueber-uns"),
+  ...oldPage("/kurtaxe", "/ueber-uns"),
+  ...oldPage("/ausgezeichnete-qualität", "/ueber-uns"),
+  ...oldPage("/unsere-partner", "/ueber-uns"),
+  ...oldPage("/wir-suchen-verstärkung", "/ueber-uns"),
+  ...oldPage("/wir-bei-facebook", "/ueber-uns"),
+  ...oldPage("/unser-newsletter", "/ueber-uns"),
+  ...oldPage("/bildergalerie", "/"),
+  ...oldPage("/winterpanorama", "/"),
+  ...oldPage("/download", "/"),
+  ...oldPage("/informationen-zum-corona-virus", "/"),
+  ...oldPage("/haftungsausschluss", "/datenschutz"),
+  { source: "/guestbook", destination: "/gaestebuch", permanent: true },
+  { source: "/guestbook/:path*", destination: "/gaestebuch", permanent: true },
+  // Tips, events and month pages -> activities
+  ...[
+    "/ausflugstipps", "/abenteuerspielplätze", "/angelurlaub", "/einkaufstipps", "/erlebnisbäder",
+    "/fördefahrt-nach-laboe", "/fisch-und-meer", "/freizeitparks", "/frischer-geht-es-nicht", "/golfen-der-ostsee",
+    "/hafenrundfahrt", "/hamburg", "/holsteinische-schweiz", "/kieler-woche", "/kieler-woche-2009",
+    "/kielsailing-city", "/kielsailing-city-tour", "/korntage", "/probsteier-korntage", "/kreuzfahrer-kalender",
+    "/kultur-unterhaltung", "/museum", "/museumsbahn-schönberger-strand", "/rathausturm-fahrt", "/reiturlaub",
+    "/restaurant-tipps", "/schiffstouren-kiel", "/schlösser", "/segway-tour", "/stadtrundgang", "/strandleben",
+    "/tierparks", "/urlaub-mit-dem-fahrrad", "/veranstaltungen", "/veranstaltungskalender", "/wandern",
+    "/wellness", "/wochenmärkte", "/wasserqualität",
+    "/januar", "/februar", "/märz", "/april", "/mai", "/juni", "/juli", "/august", "/september",
+    "/oktober", "/november", "/dezember",
+  ].flatMap((path) => oldPage(path, "/aktivitaeten")),
+  { source: "/filter/:path*", destination: "/aktivitaeten", permanent: true },
+  // Technical Drupal addresses (single pages by number, 360° tours, accounts)
+  { source: "/node/:path*", destination: "/", permanent: true },
+  { source: "/user/:path*", destination: "/", permanent: true },
+  { source: "/_panorama/:path*", destination: "/", permanent: true },
+  { source: "/_panorama2/:path*", destination: "/", permanent: true },
+];
+
+/**
  * Content-Security-Policy.
  * Scripts, styles, images, connections and frames are limited to this site and
  * the few services it really uses. Next.js needs inline scripts/styles, so
@@ -119,6 +195,7 @@ const nextConfig = {
       { source: "/blog", destination: "/inspiration", permanent: true },
       { source: "/blog/:slug", destination: "/inspiration/:slug", permanent: true },
       { source: "/properties/:slug", destination: "/unterkuenfte/:slug", permanent: true },
+      ...OLD_PAGES,
     ];
   },
   async headers() {
