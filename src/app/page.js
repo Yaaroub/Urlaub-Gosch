@@ -20,21 +20,37 @@ import HomePlanningRails from "@/components/HomePlanningRails";
 import LazyLastMinuteTeaser from "@/components/LazyLastMinuteTeaser";
 import PropertyGridClient from "@/components/PropertyGridClient";
 import SearchForm from "@/components/SearchForm";
+import { organizationFacts } from "@/lib/business";
 
 export const revalidate = 300;
 
 export const metadata = {
-  title: "Ferienwohnungen an der Ostsee | Urlaub Gosch",
+  title: "Ferienhäuser & Ferienwohnungen an der Ostsee | Urlaub Gosch",
 
   description:
-    "Ferienwohnungen und Ferienhäuser an der Ostsee bei Urlaub Gosch finden. Seit 2004 persönliche Ferienvermietung, Gästebetreuung und über 120 Unterkünfte.",
+    "Ferienhaus oder Ferienwohnung an der Ostsee mieten: über 120 Unterkünfte in Schönberger Strand, Kalifornien, Brasilien und Holm – viele mit Hund. Seit 2004.",
+
+  keywords: [
+    "Ferienhaus Ostsee",
+    "Ferienwohnung Ostsee",
+    "Ferienhaus Ostsee mit Hund",
+    "Ferienwohnung Ostsee mit Hund",
+    "Ferienhaus Schönberger Strand",
+    "Ferienwohnung Schönberger Strand",
+    "Ferienhaus Kalifornien Ostsee",
+    "Ferienhaus Brasilien Ostsee",
+    "Ferienpark Holm",
+    "Ferienhaus Probstei",
+    "Ferienhaus Hohwachter Bucht",
+    "Ferienvermietung Schönberg",
+  ],
 
   alternates: {
     canonical: "/",
   },
 
   openGraph: {
-    title: "Ferienwohnungen an der Ostsee | Urlaub Gosch",
+    title: "Ferienhäuser & Ferienwohnungen an der Ostsee | Urlaub Gosch",
 
     description:
       "Seit 2004 vermittelt und betreut Urlaub Gosch Ferienwohnungen und Ferienhäuser an der Ostsee – persönlich, zuverlässig und mit über 120 Unterkünften.",
@@ -43,16 +59,26 @@ export const metadata = {
     locale: "de_DE",
     url: "/",
     siteName: "Urlaub Gosch",
+    images: [
+      {
+        url: "/hero/hero.jpeg",
+        width: 1536,
+        height: 1024,
+        alt: "Ferienhaus an der Ostsee in der Probstei",
+      },
+    ],
   },
 
   twitter: {
     card: "summary_large_image",
 
     title:
-      "Ferienwohnungen an der Ostsee | Urlaub Gosch",
+      "Ferienhäuser & Ferienwohnungen an der Ostsee | Urlaub Gosch",
 
     description:
       "Ferienunterkünfte an der Ostsee finden – mit persönlicher Gästebetreuung und Erfahrung seit 2004.",
+
+    images: ["/hero/hero.jpeg"],
   },
 
   robots: {
@@ -545,20 +571,7 @@ export default async function HomePage(
 
           "@graph": [
             {
-              "@type":
-                "Organization",
-
-              "@id":
-                `${siteUrl}/#organization`,
-
-              name:
-                "Urlaub Gosch",
-
-              url:
-                `${siteUrl}/`,
-
-              foundingDate:
-                "2004-04-01",
+              ...organizationFacts(siteUrl),
 
               description:
                 "Urlaub Gosch ist seit 2004 auf Ferienvermietung, persönliche Gästebetreuung und die Betreuung von Ferienimmobilien an der Ostsee spezialisiert.",
@@ -596,7 +609,6 @@ export default async function HomePage(
                 "Hausmeisterservice",
               ],
             },
-
 
             {
               "@type":

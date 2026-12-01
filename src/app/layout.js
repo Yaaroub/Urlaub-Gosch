@@ -19,8 +19,10 @@ const SITE_URL = (
 export const metadata = {
   // Makes relative canonical and Open Graph URLs absolute on every page.
   metadataBase: new URL(SITE_URL),
-  title: "Urlaub-GOSCH",
-  description: "Ferienunterkünfte schnell finden",
+  title: "Urlaub Gosch – Ferienhäuser & Ferienwohnungen an der Ostsee",
+  description: "Ferienhäuser und Ferienwohnungen an der Ostsee – persönlich vermittelt und betreut von Urlaub Gosch in Schönberg (Holstein).",
+  applicationName: "Urlaub Gosch",
+  keywords: ["Ferienhaus Ostsee", "Ferienwohnung Ostsee", "Schönberger Strand", "Probstei", "Urlaub mit Hund Ostsee", "Urlaub Gosch"],
 };
 
 export default function RootLayout({ children }) {

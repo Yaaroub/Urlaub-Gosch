@@ -50,7 +50,7 @@ export async function generateMetadata({ params }) {
 
   if (!activity) {
     return {
-      title: "Aktivität nicht gefunden | Urlaub GOSCH",
+      title: "Aktivität nicht gefunden | Urlaub Gosch",
       robots: { index: false, follow: false },
     };
   }
@@ -58,24 +58,24 @@ export async function generateMetadata({ params }) {
   const description =
     activity.shortDescription ||
     activity.description ||
-    "Ausflugsziel und passende Ferienunterkünfte bei Urlaub GOSCH entdecken.";
+    "Ausflugsziel und passende Ferienunterkünfte bei Urlaub Gosch entdecken.";
   const canonical = SITE_URL ? `${SITE_URL}/aktivitaeten/${activity.slug}` : undefined;
 
   return {
-    title: `${activity.title} – Ausflugsziel | Urlaub GOSCH`,
+    title: `${activity.title} – Ausflugsziel | Urlaub Gosch`,
     description,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "article",
-      title: `${activity.title} – Ausflugsziel | Urlaub GOSCH`,
+      title: `${activity.title} – Ausflugsziel | Urlaub Gosch`,
       description,
       url: canonical,
-      siteName: "Urlaub GOSCH",
+      siteName: "Urlaub Gosch",
       locale: "de_DE",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${activity.title} – Ausflugsziel | Urlaub GOSCH`,
+      title: `${activity.title} – Ausflugsziel | Urlaub Gosch`,
       description,
     },
   };

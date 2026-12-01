@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Seite nicht gefunden | Urlaub GOSCH",
+  title: "Seite nicht gefunden | Urlaub Gosch",
   robots: { index: false, follow: true },
 };
 

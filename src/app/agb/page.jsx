@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 
 export const metadata = {
-  title: "AGB | Urlaub-GOSCH",
+  title: "AGB | Urlaub Gosch",
   description:
     "Allgemeine Geschäftsbedingungen der Ostsee-Ferienhausvermietung.",
 };

@@ -30,10 +30,10 @@ export const revalidate = 60;
 const PAGE_PATH = "/angebote";
 
 const PAGE_TITLE =
-  "Last Minute Ostsee | Ferienhäuser & Angebote | Urlaub-GOSCH";
+  "Last Minute Ostsee | Ferienhäuser & Angebote | Urlaub Gosch";
 
 const PAGE_DESCRIPTION =
-  "Last-Minute-Angebote für Ferienhäuser und Ferienwohnungen an der Ostsee entdecken. Kurzfristig verfügbare Unterkünfte mit aktuellen Rabatten direkt bei Urlaub-GOSCH.";
+  "Last-Minute-Angebote für Ferienhäuser und Ferienwohnungen an der Ostsee entdecken. Kurzfristig verfügbare Unterkünfte mit aktuellen Rabatten direkt bei Urlaub Gosch.";
 
 function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
@@ -58,6 +58,7 @@ function toAbsoluteUrl(value) {
 export const metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
+  keywords: ["Last Minute Ostsee", "Last Minute Ferienhaus Ostsee", "Ferienhaus Ostsee Angebot", "Ferienwohnung Ostsee kurzfristig", "Last Minute Schönberger Strand"],
 
   alternates: {
     canonical: PAGE_PATH,
@@ -80,15 +81,17 @@ export const metadata = {
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     url: PAGE_PATH,
-    siteName: "Urlaub-GOSCH",
+    siteName: "Urlaub Gosch",
     locale: "de_DE",
     type: "website",
+    images: [{ url: "/hero/hero.jpeg", width: 1536, height: 1024, alt: "Ferienhaus an der Ostsee in der Probstei" }],
   },
 
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
+    images: ["/hero/hero.jpeg"],
   },
 };
 
@@ -468,7 +471,7 @@ function StructuredData({ offers }) {
             "@type": "Question",
 
             name:
-              "Was ist ein Last-Minute-Angebot bei Urlaub-GOSCH?",
+              "Was ist ein Last-Minute-Angebot bei Urlaub Gosch?",
 
             acceptedAnswer: {
               "@type": "Answer",
@@ -763,7 +766,7 @@ export default async function OffersPage() {
 
               <div className="mt-7 space-y-3">
                 <FaqItem
-                  question="Was ist ein Last-Minute-Angebot bei Urlaub-GOSCH?"
+                  question="Was ist ein Last-Minute-Angebot bei Urlaub Gosch?"
                   answer="Last-Minute-Angebote sind zeitlich begrenzte Angebote für ausgewählte Ferienunterkünfte. Der jeweilige Angebotszeitraum und der Rabatt werden direkt beim Angebot angezeigt."
                 />
 

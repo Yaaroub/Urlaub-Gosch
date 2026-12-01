@@ -407,8 +407,7 @@ export default function HomeHero({
                 [@media(min-width:768px)_and_(max-height:700px)]:text-[10px]
               "
             >
-              Ostsee · Probstei ·
-              Ferienunterkünfte
+              Ferienhäuser & Ferienwohnungen · Ostsee
             </motion.p>
 
             {/* ===============================================
@@ -454,6 +453,8 @@ export default function HomeHero({
                 [@media(min-width:1024px)_and_(max-height:700px)]:text-[4.2rem]
               "
             >
+              {/* Search engines and screen readers get the topic, the eye gets the slogan. */}
+              <span className="sr-only">Ferienhäuser und Ferienwohnungen an der Ostsee – </span>
               <span className="block">
                 Deine Auszeit
               </span>

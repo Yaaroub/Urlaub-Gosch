@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Impressum | Urlaub-GOSCH",
+  title: "Impressum | Urlaub Gosch",
   description:
-    "Impressum der Ostsee-Ferienhausvermietung Birgit Gosch – Urlaub-GOSCH.",
+    "Impressum der Ostsee-Ferienhausvermietung Birgit Gosch – Urlaub Gosch.",
   robots: {
     index: true,
     follow: true,

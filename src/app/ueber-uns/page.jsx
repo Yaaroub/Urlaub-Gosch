@@ -19,6 +19,8 @@ import {
   Waves,
   Wrench,
 } from "lucide-react";
+// Company facts are shared with the home page and llms.txt.
+import { OFFICE } from "@/lib/business";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -31,21 +33,7 @@ const SITE_URL = (
 const ABOUT_PATH = "/ueber-uns";
 const ABOUT_URL = `${SITE_URL}${ABOUT_PATH}`;
 
-const OFFICE = {
-  name: "Ostsee-Ferienhausvermietung Birgit Gosch",
-  owner: "Birgit Gosch",
-  street: "Bahnhofstr. 25",
-  postalCode: "24217",
-  city: "Schönberg (Holstein)",
-  region: "Schleswig-Holstein",
-  phoneDisplay: "04344 414415",
-  phoneHref: "tel:+494344414415",
-  phoneSchema: "+49 4344 414415",
-  email: "info@urlaub-gosch.de",
-  mapsHref:
-    "https://www.google.com/maps/dir/?api=1&destination=Bahnhofstr.%2025%2C%2024217%20Sch%C3%B6nberg",
-  facebook: "https://www.facebook.com/Ostseeferienhausvermietung",
-};
+
 
 /** Holiday places we rent in (same list as the place search of the previous site). */
 const places = [
@@ -70,9 +58,9 @@ const regionLinks = [
 ];
 
 export const metadata = {
-  title: "Über uns | Ostsee-Ferienhausvermietung Birgit Gosch in Schönberg (Probstei)",
+  title: "Über uns | Ferienhausvermietung Birgit Gosch, Schönberg",
   description:
-    "Ferienhäuser und Ferienwohnungen in Kalifornien, Brasilien, Schönberger Strand, Holm und Hohwacht: Die Ostsee-Ferienhausvermietung Birgit Gosch vermittelt seit 2004 persönlich – Büro und Schlüsselübergabe in Schönberg (Holstein).",
+    "Ostsee-Ferienhausvermietung Birgit Gosch: seit 2004 Ferienhäuser und Ferienwohnungen in Kalifornien, Brasilien, Schönberger Strand und Holm – Büro in Schönberg.",
 
   keywords: [
     "Urlaub Gosch",

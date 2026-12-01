@@ -3,11 +3,25 @@ import { countByGroup, isRainFriendly, toActivityCards } from "@/lib/activity-vi
 import ActivitiesExploreClient from "@/components/ActivitiesExploreClient";
 import { GROUP_VISUALS, VISIBLE_GROUPS } from "@/components/activities/activity-visuals";
 
+const TITLE = "Aktivitäten & Ausflugsziele an der Ostsee | Urlaub Gosch";
+const DESCRIPTION =
+  "Entdecke Ausflugsziele, Familienaktivitäten, Natur, Restaurants, Sport und Kultur rund um unsere Ferienunterkünfte an der Ostsee – mit Karte und Unterkünften in der Nähe.";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.urlaub-gosch.de").trim().replace(/\/+$/, "");
+
 export const metadata = {
-  title: "Aktivitäten & Ausflugsziele an der Ostsee | Urlaub GOSCH",
-  description:
-    "Entdecke Ausflugsziele, Familienaktivitäten, Natur, Restaurants, Sport und Kultur rund um unsere Ferienunterkünfte an der Ostsee – mit Karte und Unterkünften in der Nähe.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/aktivitaeten" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/aktivitaeten",
+    siteName: "Urlaub Gosch",
+    locale: "de_DE",
+    type: "website",
+    images: [{ url: "/hero/hero.jpeg", width: 1536, height: 1024, alt: "Ostseeküste in der Probstei" }],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/hero/hero.jpeg"] },
   robots: {
     index: true,
     follow: true,
@@ -28,9 +42,33 @@ const excursions = cards.filter((card) => card.group !== "Service");
 const rainCount = excursions.filter(isRainFriendly).length;
 const townCount = new Set(cards.map((card) => card.town).filter(Boolean)).size;
 
+// Lists the excursion pages, so search engines and AI answers see what the region offers.
+const activitiesJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": `${SITE_URL}/aktivitaeten#webpage`,
+  url: `${SITE_URL}/aktivitaeten`,
+  name: "Aktivitäten & Ausflugsziele an der Ostsee",
+  description: DESCRIPTION,
+  inLanguage: "de-DE",
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: excursions.length,
+    itemListElement: excursions.map((card, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: card.town ? `${card.title} (${card.town})` : card.title,
+      url: `${SITE_URL}/aktivitaeten/${encodeURIComponent(card.slug)}`,
+    })),
+  },
+};
+
 export default function ActivitiesPage() {
   return (
     <main className="min-h-screen bg-[#f7fafc] text-slate-950">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(activitiesJsonLd).replace(/</g, "\\u003c") }} />
       <section className="relative overflow-hidden bg-[#07131f] px-4 pb-24 pt-28 text-white sm:px-6 lg:px-8 lg:pb-28 lg:pt-32">
         <div
           aria-hidden="true"

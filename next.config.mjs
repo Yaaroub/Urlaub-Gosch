@@ -106,8 +106,9 @@ const nextConfig = {
       { source: "/neue-objekte", destination: "/", permanent: true },
       { source: "/hausfinder/:path*", destination: "/", permanent: true },
       { source: "/vermieterservice", destination: "/kontakt?anliegen=vermieten", permanent: true },
-      { source: "/g%C3%A4stebuch", destination: "/ueber-uns", permanent: true },
-      { source: "/gästebuch", destination: "/ueber-uns", permanent: true },
+      { source: "/g%C3%A4stebuch", destination: "/gaestebuch", permanent: true },
+      { source: "/gästebuch", destination: "/gaestebuch", permanent: true },
+      { source: "/gaestebuch/seite/1", destination: "/gaestebuch", permanent: true },
       { source: "/kloenschnack/:path*", destination: "/inspiration", permanent: true },
       { source: "/kloenschnack", destination: "/inspiration", permanent: true },
       // English paths of this site before all addresses were switched to German.

@@ -64,6 +64,10 @@ const companyLinks = [
     href: "/ueber-uns",
   },
   {
+    label: "Gästebuch",
+    href: "/gaestebuch",
+  },
+  {
     label: "Kontakt",
     href: "/kontakt",
   },

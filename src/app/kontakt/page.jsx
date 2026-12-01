@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
+import { organizationFacts } from "@/lib/business";
 import {
   Mail,
   MapPin,
@@ -20,10 +21,42 @@ const TOPICS = [
 const INPUT_CLASS =
   "h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#c99a43] focus:bg-white focus:ring-4 focus:ring-[#c99a43]/10";
 
+const DESCRIPTION =
+  "Kontakt zu Urlaub Gosch in Schönberg (Holstein): Fragen zu Ihrem Ostsee-Urlaub, zu einer bestehenden Buchung oder zur Vermietung Ihrer Ferienunterkunft.";
+
 export const metadata = {
   title: "Kontakt | Urlaub Gosch",
-  description:
-    "Kontaktieren Sie Urlaub Gosch bei allgemeinen Fragen oder wenn Sie Ihre Ferienunterkunft über uns vermieten möchten.",
+  description: DESCRIPTION,
+  alternates: { canonical: "/kontakt" },
+  openGraph: {
+    title: "Kontakt | Urlaub Gosch",
+    description: DESCRIPTION,
+    url: "/kontakt",
+    siteName: "Urlaub Gosch",
+    locale: "de_DE",
+    type: "website",
+    images: [{ url: "/hero/hero.jpeg", width: 1536, height: 1024, alt: "Ferienhaus an der Ostsee in der Probstei" }],
+  },
+  twitter: { card: "summary_large_image", title: "Kontakt | Urlaub Gosch", description: DESCRIPTION, images: ["/hero/hero.jpeg"] },
+};
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.urlaub-gosch.de").trim().replace(/\/+$/, "");
+
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": `${SITE_URL}/kontakt#webpage`,
+      url: `${SITE_URL}/kontakt`,
+      name: "Kontakt",
+      description: DESCRIPTION,
+      inLanguage: "de-DE",
+      about: { "@id": `${SITE_URL}/#organization` },
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+    },
+    organizationFacts(SITE_URL),
+  ],
 };
 
 export default async function ContactPage({ searchParams }) {
@@ -34,6 +67,7 @@ export default async function ContactPage({ searchParams }) {
 
   return (
     <main className="min-h-screen bg-[#f6f8fb] px-4 pb-20 pt-28 text-slate-950 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd).replace(/</g, "\\u003c") }} />
       <div className="mx-auto max-w-6xl">
         {/* Intro */}
         <section className="mb-10">

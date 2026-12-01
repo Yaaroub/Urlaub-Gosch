@@ -25,6 +25,7 @@ const STATIC_PAGES = [
   { path: "/ueber-uns", priority: 0.8, changeFrequency: "monthly" },
   { path: "/aktivitaeten", priority: 0.7, changeFrequency: "weekly" },
   { path: "/inspiration", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/gaestebuch", priority: 0.6, changeFrequency: "monthly" },
   { path: "/kontakt", priority: 0.6, changeFrequency: "yearly" },
   { path: "/agb", priority: 0.2, changeFrequency: "yearly" },
   { path: "/impressum", priority: 0.2, changeFrequency: "yearly" },

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import prisma from "@/lib/db";
+import { formatGuestbookDate, guestbookForProperty } from "@/lib/guestbook";
 
 import AmenitiesList from "@/components/AmenitiesList";
 import BookingBox from "@/components/BookingBox";
@@ -629,29 +630,65 @@ function stripMarkdown(
   );
 }
 
+// Amenities guests search for, in order of how strongly they sell a stay.
+const KEY_AMENITIES = ["Sauna", "Whirlpool", "Kamin", "Meerblick", "Strandkorb", "Garten", "Terrasse", "Balkon", "WLAN", "Spülmaschine", "Waschmaschine"];
+
+function propertyKind(property) {
+  return /wohnung|apartment|appartement/i.test(property.title) ? "Ferienwohnung" : "Ferienhaus";
+}
+
+function minPriceOf(property) {
+  const periods = (property.pricePeriods || []).map((period) => ({
+    startDate: period.startDate.toISOString(),
+    endDate: period.endDate.toISOString(),
+    pricePerNight: Number(period.pricePerNight),
+  }));
+  return getMinimumNightlyPrice(periods);
+}
+
+/**
+ * Search snippet built from facts guests search for:
+ * "Ferienhaus Achnasheen in Schönberger Strand an der Ostsee: bis 8 Personen,
+ *  Hund erlaubt, Sauna, Kamin, WLAN. Ab 110 € pro Nacht – direkt bei Urlaub Gosch anfragen."
+ */
 function createMetaDescription(
   property,
 ) {
-  const fallback =
-    `${property.title} in ${property.location}: ` +
-    `Ferienunterkunft für bis zu ${property.maxPersons} Personen. ` +
-    `Ausstattung, Preise, Verfügbarkeit und Buchungsanfrage ansehen.`;
+  const { locality } = postalAddressParts(property.address, property.location);
+  const names = (property.amenities || []).map((amenity) => cleanText(amenity.name).toLowerCase());
+  const highlights = KEY_AMENITIES.filter((key) => names.some((name) => name.includes(key.toLowerCase()))).slice(0, 3);
+  const price = minPriceOf(property);
+  const name = cleanText(property.title);
+  const place = locality && !name.toLowerCase().includes(locality.toLowerCase()) ? ` in ${locality}` : "";
+  const cta = price !== null ? `Ab ${Math.round(price)} € pro Nacht – direkt anfragen.` : "Verfügbarkeit prüfen und direkt anfragen.";
+  // Drop amenities from the end until the snippet fits without being cut off.
+  for (let count = highlights.length; count >= 0; count -= 1) {
+    const facts = [
+      property.maxPersons ? `bis ${property.maxPersons} Personen` : null,
+      property.dogsAllowed ? "Hund erlaubt" : null,
+      ...highlights.slice(0, count),
+    ].filter(Boolean);
+    const text = `${name}${place} an der Ostsee${facts.length ? `: ${facts.join(", ")}` : ""}. ${cta}`;
+    if (text.length <= 158 || count === 0) {
+      return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
+    }
+  }
+  return name;
+}
 
-  const description =
-    stripMarkdown(
-      property.description,
-    ) || fallback;
-
-  const source =
-    property.kuschelwochenEnabled
-      ? `Ostsee-Kuschelwochen: ${description}`
-      : description;
-
-  return source.length > 157
-    ? `${source
-        .slice(0, 157)
-        .trimEnd()}…`
-    : source;
+/** Search terms for this accommodation (used for the keywords meta tag). */
+function propertyKeywords(property) {
+  const { locality } = postalAddressParts(property.address, property.location);
+  const kind = propertyKind(property);
+  return [
+    cleanText(property.title),
+    locality ? `${kind} ${locality}` : null,
+    `${kind} Ostsee`,
+    property.dogsAllowed ? `${kind} Ostsee mit Hund` : null,
+    locality && property.dogsAllowed ? `${kind} ${locality} mit Hund` : null,
+    "Ferienunterkunft Ostsee",
+    "Urlaub Gosch",
+  ].filter(Boolean);
 }
 
 function containsLocation(
@@ -673,6 +710,31 @@ function containsLocation(
   }
 
   return haystack.includes(needle);
+}
+
+/**
+ * Splits the stored address ("Seebrückenweg 15, 24217 Schönberger Strand") and
+ * location ("24217 Schönberger Strand") into clean schema.org address fields.
+ */
+function postalAddressParts(address, location) {
+  const loc = cleanText(location);
+  const match = loc.match(/^(\d{5})\s+(.+)$/);
+  const postalCode = match?.[1] || cleanText(address).match(/(\d{5})/)?.[1] || null;
+  const locality = match?.[2] || loc.replace(/^\d{5}\s*/, "");
+  let street = cleanText(address);
+  if (street) {
+    street = street.split(",")[0].trim();
+    if (/^\d{5}/.test(street) || street === locality) street = "";
+  }
+  return { street, postalCode, locality };
+}
+
+/** "Ferienhaus Achnasheen Schönberger Strand" + "24217 Schönberger Strand" → no repeated place. */
+function seoTitle(property) {
+  const { locality } = postalAddressParts(property.address, property.location);
+  const name = cleanText(property.title);
+  const withPlace = locality && !name.toLowerCase().includes(locality.toLowerCase()) ? `${name}, ${locality}` : name;
+  return `${withPlace} | Urlaub Gosch`;
 }
 
 function getDisplayAddress(
@@ -864,7 +926,7 @@ export async function generateMetadata({
   if (!property) {
     return {
       title:
-        "Unterkunft nicht gefunden | Urlaub-GOSCH",
+        "Unterkunft nicht gefunden | Urlaub Gosch",
 
       robots: {
         index: false,
@@ -874,7 +936,7 @@ export async function generateMetadata({
   }
 
   const title =
-    `${property.title} in ${property.location} | Urlaub-GOSCH`;
+    seoTitle(property);
 
   const description =
     createMetaDescription(
@@ -915,6 +977,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: propertyKeywords(property),
 
     alternates: {
       canonical:
@@ -946,7 +1009,7 @@ export async function generateMetadata({
       url: canonicalUrl,
 
       siteName:
-        "Urlaub-GOSCH",
+        "Urlaub Gosch",
 
       locale:
         "de_DE",
@@ -1025,6 +1088,8 @@ export default async function PropertyPage({
 
   const minNightlyPrice = getMinimumNightlyPrice(publicPricePeriods);
 
+  const guestVoices = guestbookForProperty(property.slug, 3);
+
   /* --------------------------------------------------------------------------
      LAST MINUTE
   -------------------------------------------------------------------------- */
@@ -1071,7 +1136,9 @@ export default async function PropertyPage({
       canonicalPath,
     );
 
+  // Structured data gets the full text; the meta description is the short snippet.
   const description =
+    stripMarkdown(property.description) ||
     createMetaDescription(
       property,
     );
@@ -1086,6 +1153,15 @@ export default async function PropertyPage({
           image.url,
       )
       .filter(Boolean);
+
+  const addressParts =
+    postalAddressParts(property.address, property.location);
+
+  const amenityFeature =
+    property.amenities
+      .map((amenity) => cleanText(amenity.name))
+      .filter(Boolean)
+      .map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true }));
 
   const vacationRentalJsonLd =
     {
@@ -1123,19 +1199,28 @@ export default async function PropertyPage({
       address: {
         "@type":
           "PostalAddress",
-
-        ...(property.address
-          ? {
-              streetAddress:
-                property.address,
-            }
-          : {}),
-
-        addressLocality:
-          property.location,
-
+        ...(addressParts.street ? { streetAddress: addressParts.street } : {}),
+        ...(addressParts.postalCode ? { postalCode: addressParts.postalCode } : {}),
+        addressLocality: addressParts.locality,
+        addressRegion: "Schleswig-Holstein",
         addressCountry:
           "DE",
+      },
+
+      ...(Number.isFinite(property.lat) && Number.isFinite(property.lng)
+        ? {
+            geo: { "@type": "GeoCoordinates", latitude: property.lat, longitude: property.lng },
+            latitude: property.lat,
+            longitude: property.lng,
+          }
+        : {}),
+
+      // Google's vacation rental data expects the rented unit itself here.
+      containsPlace: {
+        "@type": "Accommodation",
+        additionalType: "EntirePlace",
+        occupancy: { "@type": "QuantitativeValue", value: property.maxPersons },
+        ...(amenityFeature.length ? { amenityFeature } : {}),
       },
 
       occupancy: {
@@ -1144,6 +1229,15 @@ export default async function PropertyPage({
 
         maxValue:
           property.maxPersons,
+      },
+
+      ...(amenityFeature.length ? { amenityFeature } : {}),
+
+      provider: {
+        "@type": "Organization",
+        "@id": toAbsoluteUrl("/#organization") || undefined,
+        name: "Urlaub Gosch",
+        telephone: "+49 4344 414415",
       },
 
       petsAllowed:
@@ -1651,6 +1745,49 @@ export default async function PropertyPage({
               }
             />
           </section>
+
+          {/* GÄSTESTIMMEN (aus dem Gästebuch) */}
+
+          {guestVoices.entries.length > 0 && (
+            <section
+              aria-labelledby="guests-title"
+              className="min-w-0 overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-6 md:p-7"
+            >
+              <div className="mb-4 flex min-w-0 items-baseline justify-between gap-3">
+                <h2
+                  id="guests-title"
+                  className="text-lg font-semibold leading-tight text-slate-950 sm:text-xl"
+                >
+                  Das sagen unsere Gäste
+                </h2>
+                <span className="shrink-0 text-xs text-slate-500">
+                  {guestVoices.total} {guestVoices.total === 1 ? "Eintrag" : "Einträge"} im Gästebuch
+                </span>
+              </div>
+
+              <div className="grid gap-4">
+                {guestVoices.entries.map((entry) => (
+                  <figure key={entry.id} className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                    <blockquote className="line-clamp-6 whitespace-pre-line text-sm leading-6 text-slate-700">
+                      {entry.text}
+                    </blockquote>
+                    <figcaption className="mt-3 text-xs text-slate-500">
+                      <span className="font-semibold text-slate-800">{entry.name}</span>
+                      {" · "}
+                      <time dateTime={entry.date}>{formatGuestbookDate(entry.date)}</time>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+
+              <Link
+                href="/gaestebuch"
+                className="mt-4 inline-flex text-sm font-medium text-[#8a6a2a] underline-offset-2 hover:underline"
+              >
+                Alle Einträge im Gästebuch lesen
+              </Link>
+            </section>
+          )}
 
           {/* PREISE */}
 

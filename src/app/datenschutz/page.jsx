@@ -19,9 +19,9 @@ import {
 
 export const metadata = {
   title:
-    "Datenschutzerklärung & Haftungsausschluss | Urlaub-GOSCH",
+    "Datenschutzerklärung & Haftungsausschluss | Urlaub Gosch",
   description:
-    "Datenschutzerklärung, Haftungsausschluss und rechtliche Hinweise von Urlaub-GOSCH.",
+    "Datenschutzerklärung, Haftungsausschluss und rechtliche Hinweise von Urlaub Gosch.",
   robots: {
     index: true,
     follow: true,
@@ -1462,6 +1462,9 @@ export default function DatenschutzPage() {
 
               <p>
                 <strong>Kontaktformular:</strong> Ihren Namen, Ihre E-Mail-Adresse, optional Telefonnummer und Betreff, Ihre Nachricht und gegebenenfalls die Auswahl „Ich möchte meine Unterkunft vermieten“ senden wir per E-Mail über Mailjet an unser Postfach. Außerdem speichern wir die Anfrage (Name, E-Mail-Adresse, Telefonnummer, Betreff, Anliegen, Angaben zur Buchung bzw. Unterkunft und Ihre Nachricht) in unserer Website-Datenbank, damit wir ihr eine Ticketnummer (z. B. „KA-00012-0112“) zuordnen und Rückfragen schnell bearbeiten können. Die gespeicherte Anfrage wird spätestens 12 Monate nach Eingang automatisch gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei Bezug zu einer Buchung oder Vermietung, sonst Art. 6 Abs. 1 lit. f DSGVO (Beantwortung Ihres Anliegens).
+              </p>
+              <p>
+                <strong>Gästebuch:</strong> Auf unserer Website zeigen wir Einträge aus dem Gästebuch unserer bisherigen Website, die Gäste dort selbst veröffentlicht haben. Wir zeigen nur den Text, das Datum, die besuchte Unterkunft und den Vornamen mit dem Anfangsbuchstaben des Nachnamens; E-Mail-Adressen oder andere Kontaktdaten werden nicht angezeigt. Die Einträge werden nicht in der Website-Datenbank, sondern als Bestandteil der Website gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Darstellung von Gästeerfahrungen). Sie können jederzeit widersprechen; eine formlose Nachricht an info@urlaub-gosch.de genügt, dann entfernen wir Ihren Eintrag.
               </p>
 
               <p>
