@@ -181,7 +181,7 @@ export default function Footer() {
                     {item.title}
                   </h2>
 
-                  <p className="mt-1.5 max-w-[290px] text-[13px] leading-5 text-white/40">
+                  <p className="mt-1.5 max-w-[290px] text-[13px] leading-5 text-white/65">
                     {item.text}
                   </p>
                 </div>
@@ -247,7 +247,7 @@ export default function Footer() {
               className="
                 mt-5 max-w-[340px]
                 text-sm leading-7
-                text-white/43
+                text-white/65
               "
             >
               Ferienunterkünfte an der Ostsee entdecken und den Urlaub
@@ -262,7 +262,7 @@ export default function Footer() {
                   text-[9px]
                   font-extrabold uppercase
                   tracking-[0.2em]
-                  text-white/25
+                  text-white/65
                 "
               >
                 Folge uns
@@ -280,7 +280,7 @@ export default function Footer() {
                     rounded-xl
                     border border-white/[0.09]
                     bg-white/[0.025]
-                    text-white/45
+                    text-white/65
                     transition-all duration-300
                     hover:-translate-y-0.5
                     hover:border-[#e8c375]/30
@@ -302,7 +302,7 @@ export default function Footer() {
                     rounded-xl
                     border border-white/[0.09]
                     bg-white/[0.025]
-                    text-white/45
+                    text-white/65
                     transition-all duration-300
                     hover:-translate-y-0.5
                     hover:border-[#e8c375]/30
@@ -353,7 +353,7 @@ export default function Footer() {
           <div>
             <FooterHeading icon={Phone} title="Kontakt" />
 
-            <p className="mt-5 max-w-[270px] text-xs leading-5 text-white/35">
+            <p className="mt-5 max-w-[270px] text-xs leading-5 text-white/65">
               Fragen zur Buchung oder zu einer Unterkunft? Wir helfen dir
               persönlich weiter.
             </p>
@@ -365,7 +365,7 @@ export default function Footer() {
                 href="tel:+494344414415"
                 className="
                   group flex w-fit items-start gap-3
-                  text-white/60
+                  text-white/75
                   transition duration-200
                   hover:text-white
                 "
@@ -394,7 +394,7 @@ export default function Footer() {
                       text-[9px]
                       font-extrabold uppercase
                       tracking-[0.18em]
-                      text-white/25
+                      text-white/65
                     "
                   >
                     Telefon
@@ -413,7 +413,7 @@ export default function Footer() {
                 className="
                   group flex w-fit max-w-full
                   items-start gap-3
-                  text-white/60
+                  text-white/75
                   transition duration-200
                   hover:text-white
                 "
@@ -442,7 +442,7 @@ export default function Footer() {
                       text-[9px]
                       font-extrabold uppercase
                       tracking-[0.18em]
-                      text-white/25
+                      text-white/65
                     "
                   >
                     E-Mail
@@ -456,7 +456,7 @@ export default function Footer() {
 
               {/* STANDORT */}
 
-              <div className="flex items-start gap-3 text-white/60">
+              <div className="flex items-start gap-3 text-white/75">
                 <span
                   className="
                     mt-0.5
@@ -478,7 +478,7 @@ export default function Footer() {
                       text-[9px]
                       font-extrabold uppercase
                       tracking-[0.18em]
-                      text-white/25
+                      text-white/65
                     "
                   >
                     Standort
@@ -488,7 +488,7 @@ export default function Footer() {
                     24217 Schönberg
                   </span>
 
-                  <span className="mt-1 block text-[11px] leading-4 text-white/30">
+                  <span className="mt-1 block text-[11px] leading-4 text-white/65">
                     Schleswig-Holstein
                     <br />
                     Ostseeküste
@@ -503,7 +503,7 @@ export default function Footer() {
                 group mt-7
                 inline-flex items-center gap-2
                 text-xs font-semibold
-                text-[#e8c375]/70
+                text-[#e8c375]/90
                 transition
                 hover:text-[#e8c375]
               "
@@ -690,7 +690,7 @@ export default function Footer() {
                   className="
                     mt-6 max-w-[690px]
                     text-sm leading-7
-                    text-white/48
+                    text-white/65
                     sm:text-[15px]
                     lg:text-base
                     lg:leading-8
@@ -741,7 +741,7 @@ export default function Footer() {
 
                   <span
                     className="
-                      hidden text-xs text-white/28
+                      hidden text-xs text-white/65
                       sm:block
                     "
                   >
@@ -763,7 +763,7 @@ export default function Footer() {
             flex flex-col gap-5
             border-t border-white/[0.07]
             py-7
-            text-xs text-white/30
+            text-xs text-white/65
             md:flex-row
             md:items-center
             md:justify-between
@@ -884,14 +884,14 @@ function FooterNavigation({
                   items-center gap-2
                   py-1.5
                   text-sm font-medium
-                  text-white/45
+                  text-white/65
                   transition-all duration-200
                   hover:translate-x-0.5
                   hover:text-white
                 "
               >
                 {LinkIcon ? (
-                  <LinkIcon className="h-3.5 w-3.5 text-[#e8c375]/70" />
+                  <LinkIcon className="h-3.5 w-3.5 text-[#e8c375]/90" />
                 ) : null}
 
                 <span>{item.label}</span>

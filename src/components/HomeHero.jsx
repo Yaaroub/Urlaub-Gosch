@@ -57,13 +57,15 @@ export default function HomeHero({
   const reveal = (
     delay = 0,
     distance = 16,
+    fade = true,
   ) => ({
+    // The headline must not start invisible: it is the largest element in view
+    // (LCP), so it only slides in and is readable from the first frame.
     initial: reduceMotion
       ? false
-      : {
-          opacity: 0,
-          y: distance,
-        },
+      : fade
+        ? { opacity: 0, y: distance }
+        : { y: distance },
 
     animate: {
       opacity: 1,
@@ -143,7 +145,7 @@ export default function HomeHero({
             fill
             priority
             fetchPriority="high"
-            quality={90}
+            quality={78}
             sizes="100vw"
             className="
               object-cover
@@ -394,7 +396,7 @@ export default function HomeHero({
                 font-bold
                 uppercase
                 tracking-[0.22em]
-                text-[#ad8d47]
+                text-[#8a6a2a]
 
                 sm:text-[11px]
                 sm:tracking-[0.28em]
@@ -416,8 +418,9 @@ export default function HomeHero({
 
             <motion.h1
               {...reveal(
-                0.12,
+                0,
                 18,
+                false,
               )}
               className="
                 mt-3
@@ -906,7 +909,7 @@ export default function HomeHero({
                       pt-0.5
                     "
                   >
-                    <h3
+                    <p
                       className="
                         text-sm
                         font-bold
@@ -922,7 +925,7 @@ export default function HomeHero({
                       {
                         item.title
                       }
-                    </h3>
+                    </p>
 
                     <p
                       className="
