@@ -2,7 +2,7 @@ import prisma from "@/lib/db";
 import { sendConfirmationMail, sendInquiryMail } from "@/lib/mailjet-mail";
 import { bookingFieldProblem, bookingRequestDetails, checkInquiryRequest, readInquiryJson, validInquiry } from "@/lib/public-inquiry";
 import { logError } from "@/lib/safe-log";
-import { bookingNumber } from "@/lib/booking-number";
+import { bookingTicketKind, ticketNumber } from "@/lib/booking-number";
 
 function dateOnly(input) {
   if (typeof input !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input)) return new Date(NaN);
@@ -51,15 +51,19 @@ export async function POST(req) {
     const pid = Number(propertyId);
     // Everything the form marks as required is required here as well.
     const details = bookingRequestDetails(data);
-    if (!pid || !arrival || !departure || !firstName || !lastName || !email || !details) {
+    // An information request may leave the travel dates open; a booking request may not.
+    const datesOpen = details?.requestType === "info" && !arrival && !departure;
+    const datesMissing = !datesOpen && (!arrival || !departure);
+    if (!pid || datesMissing || !firstName || !lastName || !email || !details) {
       return Response.json(
-        { error: !arrival || !departure ? "Bitte wählen Sie An- und Abreise." : "Bitte füllen Sie alle Pflichtfelder aus.", code: "REQUIRED_FIELD" },
+        { error: datesMissing ? "Bitte wählen Sie An- und Abreise." : "Bitte füllen Sie alle Pflichtfelder aus.", code: "REQUIRED_FIELD" },
         { status: 400 }
       );
     }
     const kindLabel = details.requestType === "booking" ? "Buchungsanfrage" : "Informationsanfrage";
     const guestDetails = [
       `Art: ${kindLabel}`,
+      ...(datesOpen ? ["Reisezeitraum: offen"] : []),
       `Anschrift: ${details.street}, ${details.postalCode} ${details.city}`,
       `Personen: ${details.adults} Erwachsene, ${details.children} Kinder`,
       `Haustiere: ${details.pets ? `ja, ${details.dogCount} Hund(e)` : "nein"}`,
@@ -67,16 +71,18 @@ export async function POST(req) {
 
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
 
-    const start = dateOnly(arrival);
-    const end = dateOnly(departure);
-    if (!(end > start) || (end - start) / 86400000 > 730) {
+    // The table needs dates (no schema change): an open request is stored with
+    // the day it came in as start and end (0 nights) plus "Reisezeitraum: offen".
+    const todayBerlin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+    const start = dateOnly(datesOpen ? todayBerlin : arrival);
+    const end = dateOnly(datesOpen ? todayBerlin : departure);
+    if (!datesOpen && (!(end > start) || (end - start) / 86400000 > 730)) {
       return Response.json(
         { error: "Das Abreisedatum muss nach der Anreise liegen." },
         { status: 400 }
       );
     }
     // Arrival must not be in the past (calendar day in Europe/Berlin).
-    const todayBerlin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
     if (fmtISODate(start) < todayBerlin) {
       return Response.json(
         { error: "Das Anreisedatum liegt in der Vergangenheit." },
@@ -102,7 +108,7 @@ export async function POST(req) {
     }
 
     // nicht über bestehende echte Buchungen drübergehen
-    const overlap = await prisma.booking.findFirst({
+    const overlap = datesOpen ? null : await prisma.booking.findFirst({
       where: {
         propertyId: pid,
         NOT: [
@@ -134,21 +140,25 @@ export async function POST(req) {
       },
     });
 
-    const number = bookingNumber(request);
+    const number = ticketNumber({ kind: bookingTicketKind(details.requestType), id: request.id, createdAt: request.createdAt });
+
+    // Only a booking request may lead to blocked days. For an information
+    // request the hint would invite blocking the calendar for a mere question.
+    const calendarHint = details.requestType === "booking";
 
     let notificationSent = false;
     try {
         const text = `
 Neue unverbindliche ${kindLabel} (PENDING)
-Buchungsnummer: ${number}
+Ticketnummer: ${number}
 
 Objekt:  ${property.title}
 Ort:     ${property.location ?? "-"}
 Slug:    ${property.slug}
 
 Zeitraum:
-  Anreise:  ${fmtGermanDate(start)}
-  Abreise:  ${fmtGermanDate(end)}
+${datesOpen ? "  noch offen (keine Reisedaten angegeben)" : `  Anreise:  ${fmtGermanDate(start)}
+  Abreise:  ${fmtGermanDate(end)}`}
 
 Gast:
   Name:      ${fullName}
@@ -163,10 +173,10 @@ Reisende:
 
 Nachricht:
 ${message || "-"}
-
+${calendarHint ? `
 Hinweis:
 Die Tage sind im Kalender NOCH NICHT blockiert.
-Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
+Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.` : ""}
         `.trim();
       // Subject only names the property, never the guest.
       const nights = Math.round((end - start) / 86400000);
@@ -177,10 +187,12 @@ Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
         badge: property.title,
         sections: [
           { title: "Aufenthalt", rows: [
-            ["Buchungsnr.", number],
+            ["Ticketnr.", number],
             ["Unterkunft", property.title], ["Ort", property.location],
-            ["Anreise", fmtGermanDate(start)], ["Abreise", fmtGermanDate(end)],
-            ["Nächte", String(nights)],
+            ...(datesOpen ? [["Reisezeitraum", "noch offen"]] : [
+              ["Anreise", fmtGermanDate(start)], ["Abreise", fmtGermanDate(end)],
+              ["Nächte", String(nights)],
+            ]),
           ] },
           { title: "Gast", rows: [
             ["Name", fullName],
@@ -194,7 +206,7 @@ Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
           ] },
         ],
         message,
-        notice: "Die Tage sind im Kalender noch NICHT blockiert. Bitte im Admin-Bereich prüfen und gegebenenfalls eine Buchung anlegen.",
+        notice: calendarHint ? "Die Tage sind im Kalender noch NICHT blockiert. Bitte im Admin-Bereich prüfen und gegebenenfalls eine Buchung anlegen." : null,
         action: /^https:\/\/[^/\s]+$/i.test(siteUrl) ? { label: "Anfrage im Admin-Bereich öffnen", href: `${siteUrl}/admin/anfragen` } : null,
       };
       await sendInquiryMail({ subject: `Neue ${kindLabel} ${number} – ${property.title}`, text, replyTo: email.trim(), reference: `booking-request-${request.id}`, layout });
@@ -209,13 +221,13 @@ Bitte im Admin-Bereich prüfen und ggf. Buchung anlegen.
     try {
       confirmationSent = Boolean(await sendConfirmationMail({
         to: email.trim(), kind: "booking", requestType: details.requestType,
-        propertyTitle: property.title, arrival: start, departure: end, bookingNumber: number, reference: `booking-request-${request.id}`,
+        propertyTitle: property.title, arrival: datesOpen ? undefined : start, departure: datesOpen ? undefined : end, ticketNumber: number, reference: `booking-request-${request.id}`,
       }));
     } catch (error) {
       console.error("Booking confirmation failed:", request.id, /^[A-Z0-9_]+$/.test(error?.message || "") ? error.message : "MAIL_SEND_FAILED");
     }
 
-    return Response.json({ ok: true, requestId: request.id, bookingNumber: number, notificationSent, confirmationSent });
+    return Response.json({ ok: true, requestId: request.id, ticketNumber: number, notificationSent, confirmationSent });
   } catch (e) {
     logError("POST /api/booking-request error:", e);
     return Response.json(

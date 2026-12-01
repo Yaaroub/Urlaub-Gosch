@@ -28,7 +28,7 @@ export default function ContactForm({ children }) {
         invalidField = data.field;
         throw new Error(data.error || "Versand fehlgeschlagen. Bitte versuchen Sie es erneut.");
       }
-      setResult({ ok: true, text: "Vielen Dank! Ihre Nachricht wurde übermittelt. Wir melden uns bei Ihnen." });
+      setResult({ ok: true, ticketNumber: typeof data.ticketNumber === "string" ? data.ticketNumber : null });
       form.reset(); submissionId.current = null;
     } catch (error) { setResult({ ok: false, text: error.message === "Failed to fetch" ? "Verbindung unterbrochen. Bitte versuchen Sie es erneut." : error.message }); }
     finally {
@@ -47,6 +47,15 @@ export default function ContactForm({ children }) {
       {children}
       <button type="submit" className="rounded-full bg-[#07131f] px-7 py-4 text-sm font-bold text-white disabled:opacity-60 sm:w-fit">{busy ? "Wird gesendet …" : "Anfrage senden"}</button>
     </fieldset>
-    {result && <p ref={resultRef} role={result.ok ? "status" : "alert"} className={`rounded-xl p-4 text-sm ${result.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>{result.text}</p>}
+    {result && <div ref={resultRef} role={result.ok ? "status" : "alert"} className={`grid gap-1 rounded-xl p-4 text-sm ${result.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
+      {result.ok ? <>
+        <p>Ihre Kontaktanfrage wurde erfolgreich übermittelt.</p>
+        <p>Wir melden uns schnellstmöglich bei Ihnen.</p>
+        {result.ticketNumber && <>
+          <p className="mt-2">Ihre Ticketnummer lautet: <strong>{result.ticketNumber}</strong></p>
+          <p>Bitte geben Sie diese bei Rückfragen an – sie steht auch in Ihrer Bestätigungsmail.</p>
+        </>}
+      </> : <p>{result.text}</p>}
+    </div>}
   </form>;
 }

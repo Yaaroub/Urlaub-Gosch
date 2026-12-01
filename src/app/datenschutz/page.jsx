@@ -1351,7 +1351,7 @@ export default function DatenschutzPage() {
                   <strong>Buchungs- und Informationsanfragen</strong>, aus denen keine Buchung entsteht: Löschung nach Erledigung, spätestens 12 Monate nach Eingang.
                 </li>
                 <li>
-                  <strong>Kontaktanfragen</strong> (E-Mail-Postfach): Löschung nach abschließender Bearbeitung, spätestens 12 Monate nach Eingang.
+                  <strong>Kontaktanfragen</strong> (Website-Datenbank und E-Mail-Postfach): Löschung nach abschließender Bearbeitung, spätestens 12 Monate nach Eingang; in der Datenbank erfolgt die Löschung nach 12 Monaten automatisch.
                 </li>
                 <li>
                   <strong>Kommt eine Buchung zustande</strong>, bewahren wir die für Vertrag und Abrechnung nötigen Unterlagen so lange auf, wie es das Handels- und Steuerrecht vorschreibt (§ 257 HGB, § 147 AO), je nach Unterlage 6, 8 (Buchungsbelege) oder 10 Jahre (Bücher, Jahresabschlüsse), jeweils ab Ende des Kalenderjahres.
@@ -1461,7 +1461,7 @@ export default function DatenschutzPage() {
               </p>
 
               <p>
-                <strong>Kontaktformular:</strong> Ihren Namen, Ihre E-Mail-Adresse, optional Telefonnummer und Betreff, Ihre Nachricht und gegebenenfalls die Auswahl „Ich möchte meine Unterkunft vermieten“ senden wir per E-Mail über Mailjet an unser Postfach. Kontaktanfragen werden nicht in der Website-Datenbank gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei Bezug zu einer Buchung oder Vermietung, sonst Art. 6 Abs. 1 lit. f DSGVO (Beantwortung Ihres Anliegens).
+                <strong>Kontaktformular:</strong> Ihren Namen, Ihre E-Mail-Adresse, optional Telefonnummer und Betreff, Ihre Nachricht und gegebenenfalls die Auswahl „Ich möchte meine Unterkunft vermieten“ senden wir per E-Mail über Mailjet an unser Postfach. Außerdem speichern wir die Anfrage (Name, E-Mail-Adresse, Telefonnummer, Betreff, Anliegen, Angaben zur Buchung bzw. Unterkunft und Ihre Nachricht) in unserer Website-Datenbank, damit wir ihr eine Ticketnummer (z. B. „KA-00012-0112“) zuordnen und Rückfragen schnell bearbeiten können. Die gespeicherte Anfrage wird spätestens 12 Monate nach Eingang automatisch gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei Bezug zu einer Buchung oder Vermietung, sonst Art. 6 Abs. 1 lit. f DSGVO (Beantwortung Ihres Anliegens).
               </p>
 
               <p>

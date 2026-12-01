@@ -37,7 +37,7 @@ const fromDateKey = (key) => {
 const formatDay = (d) =>
   d ? `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}` : "";
 
-export default function StayDatePicker({ propertyId, arrival, departure, onChange }) {
+export default function StayDatePicker({ propertyId, arrival, departure, onChange, optional = false }) {
   const [state, setState] = useState({ propertyId: null, nights: null, error: false });
 
   useEffect(() => {
@@ -100,14 +100,21 @@ export default function StayDatePicker({ propertyId, arrival, departure, onChang
     onChange({ arrival: toDateKey(day), departure: "" });
   }
 
+  // A day whose night is booked but whose previous night is free is the next
+  // guest's arrival day: still a valid departure day, so it is shown as a half
+  // day (diagonal) instead of struck through. Same for the last guest's departure day.
   const modifiers = {
-    booked: (day) => isBookedNight(day) && day >= today,
+    booked: (day) => isBookedNight(day) && isBookedNight(addDays(day, -1)) && day >= today,
+    halfStart: (day) => isBookedNight(day) && !isBookedNight(addDays(day, -1)) && day >= today,
+    halfEnd: (day) => !isBookedNight(day) && isBookedNight(addDays(day, -1)) && day >= today,
     stayStart: from ? [from] : [],
     stayEnd: to ? [to] : [],
     stayMiddle: (day) => Boolean(from && to && day > from && day < to),
   };
   const modifiersClassNames = {
     booked: "[&>button]:bg-red-100 [&>button]:text-red-400 [&>button]:line-through",
+    halfStart: "cal-half-start cal-half-soft",
+    halfEnd: "cal-half-end cal-half-soft",
     stayStart: "[&>button]:!bg-slate-900 [&>button]:!text-white [&>button]:!no-underline",
     stayEnd: "[&>button]:!bg-slate-900 [&>button]:!text-white [&>button]:!no-underline",
     stayMiddle: "[&>button]:!bg-slate-100 [&>button]:!text-slate-900",
@@ -119,18 +126,24 @@ export default function StayDatePicker({ propertyId, arrival, departure, onChang
     <div className="grid gap-3">
       <div className="grid grid-cols-2 gap-3">
         <div className="grid gap-1">
-          <span className="text-xs text-slate-500">Anreise *</span>
+          <span className="text-xs text-slate-500">Anreise{optional ? "" : " *"}</span>
           <div className={`flex min-h-11 items-center rounded-xl border px-3 text-sm ${from ? "border-slate-300 text-slate-900" : "border-slate-200 text-slate-400"}`}>
             {from ? formatDay(from) : "Bitte wählen"}
           </div>
         </div>
         <div className="grid gap-1">
-          <span className="text-xs text-slate-500">Abreise *</span>
+          <span className="text-xs text-slate-500">Abreise{optional ? "" : " *"}</span>
           <div className={`flex min-h-11 items-center rounded-xl border px-3 text-sm ${to ? "border-slate-300 text-slate-900" : "border-slate-200 text-slate-400"}`}>
             {to ? formatDay(to) : choosingDeparture ? "Abreisetag wählen" : "–"}
           </div>
         </div>
       </div>
+      {optional && (arrival || departure) && (
+        <button type="button" onClick={() => onChange({ arrival: "", departure: "" })}
+          className="-mt-1 justify-self-start text-xs font-medium text-slate-600 underline underline-offset-2 hover:text-slate-900">
+          Reisedaten entfernen
+        </button>
+      )}
 
       {loaded?.error ? (
         <p role="status" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">
@@ -176,7 +189,7 @@ export default function StayDatePicker({ propertyId, arrival, departure, onChang
               ? "Wählen Sie jetzt den Abreisetag. Nur Tage, bis zu denen durchgehend frei ist, sind wählbar."
               : nightsCount
                 ? `${nightsCount} ${nightsCount === 1 ? "Nacht" : "Nächte"}. Zum Ändern einfach einen neuen Anreisetag wählen.`
-                : "Wählen Sie zuerst den Anreisetag. Belegte Tage sind durchgestrichen."}
+                : "Wählen Sie zuerst den Anreisetag. Belegte Tage sind durchgestrichen, halb markierte Tage sind Wechseltage (An- oder Abreise möglich)."}
           </p>
         </div>
       )}

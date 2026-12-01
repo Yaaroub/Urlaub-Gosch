@@ -1,5 +1,5 @@
 // Pure helpers for the admin "Anfragen" area (no server imports, unit-testable).
-import { parseBookingNumber } from "./booking-number";
+import { parseTicketNumber } from "./booking-number";
 
 export const REQUEST_STATUSES = ["PENDING", "APPROVED", "DECLINED"];
 export const PAGE_SIZE = 25;
@@ -25,9 +25,9 @@ export function buildListWhere({ status, q }) {
       { guestEmail: { contains: q, mode: "insensitive" } },
       { property: { title: { contains: q, mode: "insensitive" } } },
     ];
-    // Booking number such as "UG-2026-00123" → that one request.
-    const number = parseBookingNumber(q);
-    if (number) where.OR.push({ id: number.id });
+    // Ticket number such as "BA-00123-0112" (or the earlier "UG-2026-00123") → that request.
+    const ticket = parseTicketNumber(q);
+    if (ticket && ticket.kind !== "KA") where.OR.push({ id: ticket.id });
   }
   return where;
 }

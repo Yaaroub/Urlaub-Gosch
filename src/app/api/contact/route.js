@@ -1,12 +1,52 @@
 import { createHash } from "node:crypto";
 import { checkInquiryRequest, readInquiryJson } from "@/lib/public-inquiry";
 import { sendConfirmationMail, sendInquiryMail } from "@/lib/mailjet-mail";
+import prisma from "@/lib/db";
+import { ticketNumber } from "@/lib/booking-number";
 
 // Mailjet has no idempotency keys. A repeated submit of the same form
 // (double click, retry after a network error) is answered from this short,
 // per-instance memory instead of sending a second mail. Only hashes are kept.
 const SENT_TTL_MS = 24 * 60 * 60 * 1000;
 const recentlySent = new Map();
+// Stored contact requests are deleted automatically after 12 months (data
+// minimisation, see Datenschutzerklärung). Only rows written by this form are
+// touched: they are recognised by the "ka:" prefix of their deduplication key.
+const KEY_PREFIX = "ka:";
+const RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
+
+/**
+ * Saves the request in the existing ContactRequest table (no schema change) so
+ * it gets a running number for the ticket "KA-00012-0112". A repeated submit of
+ * the same form returns the same row. Never fails the request: without the
+ * database the mail is still sent, just without a ticket number.
+ */
+async function storeContactRequest(key, data, storedMessage) {
+  try {
+    const row = await prisma.contactRequest.upsert({
+      where: { deduplicationKey: KEY_PREFIX + key },
+      create: {
+        deduplicationKey: KEY_PREFIX + key,
+        guestName: data.name,
+        guestEmail: data.email.toLowerCase(),
+        phone: data.phone || null,
+        subject: data.customSubject || null,
+        message: storedMessage,
+        isLandlordProspect: data.isLandlordProspect === true,
+      },
+      update: {},
+      select: { id: true, createdAt: true },
+    });
+    prisma.contactRequest
+      .deleteMany({ where: { deduplicationKey: { startsWith: KEY_PREFIX }, createdAt: { lt: new Date(Date.now() - RETENTION_MS) } } })
+      .catch(() => console.error("Contact retention cleanup failed"));
+    return ticketNumber({ kind: "KA", id: row.id, createdAt: row.createdAt });
+  } catch {
+    console.error("Contact request could not be stored; mail is sent without ticket number.");
+    return null;
+  }
+}
+
 function alreadySent(key, now = Date.now()) {
   for (const [k, at] of recentlySent) if (now - at > SENT_TTL_MS) recentlySent.delete(k);
   return recentlySent.has(key);
@@ -91,13 +131,20 @@ export async function POST(req) {
   }).join("\n");
   const text = `${type}\n\nAnliegen: ${TOPICS[details.topic]}\nName: ${data.name.trim()}\nE-Mail: ${data.email.trim()}\nTelefon: ${data.phone || "-"}\nRückmeldung per: ${details.preference}\nBetreff: ${data.customSubject || "-"}${detailText}\n\n${data.message.trim()}`;
   const sentKey = createHash("sha256").update(`${data.submissionId.toLowerCase()}\n${text}`).digest("hex");
-  if (alreadySent(sentKey)) return Response.json({ ok: true });
+  const storedMessage = `Anliegen: ${TOPICS[details.topic]}
+Rückmeldung per: ${details.preference}${detailText}
+
+Nachricht:
+${data.message.trim()}`;
+  const ticket = await storeContactRequest(sentKey, data, storedMessage);
+  if (alreadySent(sentKey)) return Response.json({ ok: true, ticketNumber: ticket });
   try {
     // Neutral subject: no guest name or guest subject (kept in provider statistics).
     const layout = {
       heading: landlord ? "Neuer Vermieter-Interessent" : "Neue Kontaktanfrage",
       badge: "Kontaktformular",
       sections: [{ title: "Absender", rows: [
+        ["Ticketnr.", ticket],
         ["Name", data.name.trim()],
         ["E-Mail", data.email.trim(), `mailto:${data.email.trim()}`],
         ["Telefon", data.phone, data.phone ? `tel:${data.phone.replace(/[^\d+]/g, "")}` : null],
@@ -108,7 +155,8 @@ export async function POST(req) {
       message: data.message.trim(),
       action: { label: "Antworten", href: `mailto:${data.email.trim()}` },
     };
-    await sendInquiryMail({ kind: "contact", subject: `${type} über die Website`, text, replyTo: data.email.trim(), reference: `contact-${data.submissionId.toLowerCase()}`, layout });
+    await sendInquiryMail({ kind: "contact", subject: `${type}${ticket ? ` ${ticket}` : ""} über die Website`, text: ticket ? `Ticketnummer: ${ticket}
+${text}` : text, replyTo: data.email.trim(), reference: `contact-${data.submissionId.toLowerCase()}`, layout });
     rememberSent(sentKey);
   } catch (error) {
     // Only our fixed MAIL_* codes, never provider text or form content.
@@ -117,9 +165,9 @@ export async function POST(req) {
   }
   // Automatic confirmation of receipt (fixed texts only); never fails the request.
   try {
-    await sendConfirmationMail({ to: data.email.trim(), kind: "contact", landlord, reference: `contact-${data.submissionId.toLowerCase()}` });
+    await sendConfirmationMail({ to: data.email.trim(), kind: "contact", landlord, ticketNumber: ticket, reference: `contact-${data.submissionId.toLowerCase()}` });
   } catch (error) {
     console.error("Contact confirmation failed:", /^[A-Z0-9_]+$/.test(error?.message || "") ? error.message : "MAIL_SEND_FAILED");
   }
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, ticketNumber: ticket });
 }

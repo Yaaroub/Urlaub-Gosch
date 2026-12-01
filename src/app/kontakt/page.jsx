@@ -192,7 +192,7 @@ export default async function ContactPage({ searchParams }) {
                     label="Buchungsnummer"
                     name="bookingRef"
                     maxLength={100}
-                    placeholder="z. B. UG-2026-00123"
+                    placeholder="z. B. BA-00012-0112"
                   />
                   <Field
                     label="Unterkunft"

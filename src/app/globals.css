@@ -346,3 +346,19 @@ body {
 .contact-fields:has([name="topic"][value="vermieten"]:checked) [data-topics~="vermieten"] {
   display: grid;
 }
+
+/* Calendars: changeover days drawn as half days (diagonal), never struck through.
+   cal-half-start = next guest arrives (second half occupied),
+   cal-half-end   = previous guest leaves (first half occupied). */
+.cal-half-start > button,
+.cal-half-end > button {
+  --cal-half: #ef4444;
+  font-weight: 600;
+  color: #0f172a;
+  text-decoration: none;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+.cal-half-soft > button { --cal-half: #fecaca; color: #334155; }
+/* The free half is a light grey (not transparent) so the day still reads as one circle. */
+.cal-half-start > button { background: linear-gradient(135deg, #eef2f6 50%, var(--cal-half) 50%); }
+.cal-half-end > button { background: linear-gradient(135deg, var(--cal-half) 50%, #eef2f6 50%); }

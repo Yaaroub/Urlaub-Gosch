@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { splitRequestMessage } from "@/lib/booking-requests-admin";
-import { bookingNumber } from "@/lib/booking-number";
+import { storedRequestKind, ticketNumber } from "@/lib/booking-number";
 
 const TABS = [
   ["ALL", "Alle"],
@@ -239,7 +239,7 @@ export default function AdminRequestsPage() {
               value={query}
               maxLength={100}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name, E-Mail, Objekt, Buchungsnr. …"
+              placeholder="Name, E-Mail, Objekt, Ticketnr. …"
               className="min-h-10 w-56 rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
             />
           </label>
@@ -344,7 +344,7 @@ function RequestItem({ item, canEdit, busy, selected, onToggle, onStatus, onDele
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold tracking-wide text-slate-700 select-all">
-              {bookingNumber(item)}
+              {ticketNumber({ kind: storedRequestKind(item.message), id: item.id, createdAt: item.createdAt })}
             </span>
             <h2 className="font-semibold text-slate-950">{item.guestName || "Ohne Namen"}</h2>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${STATUS_STYLE[item.status]}`}>
@@ -362,7 +362,9 @@ function RequestItem({ item, canEdit, busy, selected, onToggle, onStatus, onDele
               "Objekt gelöscht"
             )}
             {" · "}
-            {dateOnly.format(new Date(item.startDate))} – {dateOnly.format(new Date(item.endDate))} ({nights} {nights === 1 ? "Nacht" : "Nächte"})
+            {/^Reisezeitraum:\s*offen/m.test(item.message || "") && nights === 0
+              ? "Reisezeitraum offen"
+              : <>{dateOnly.format(new Date(item.startDate))} – {dateOnly.format(new Date(item.endDate))} ({nights} {nights === 1 ? "Nacht" : "Nächte"})</>}
           </p>
 
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">

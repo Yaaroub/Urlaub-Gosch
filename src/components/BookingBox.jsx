@@ -59,10 +59,11 @@ export default function BookingBox({ propertyId }) {
   const isFormValid = useMemo(() => {
     const dogsValid = Number(dogCount) >= 0;
 
+    // Information requests may leave the dates open – but not half-filled.
+    const datesOk = (arrival && departure) || (requestType === "info" && !arrival && !departure);
     return Boolean(
       requestType &&
-        arrival &&
-        departure &&
+        datesOk &&
         firstName.trim() &&
         lastName.trim() &&
         street.trim() &&
@@ -185,11 +186,11 @@ export default function BookingBox({ propertyId }) {
 
       setMessage({
         type: "ok",
-        bookingNumber: typeof data.bookingNumber === "string" ? data.bookingNumber : null,
-        text:
+        ticketNumber: typeof data.ticketNumber === "string" ? data.ticketNumber : null,
+        lines:
           requestType === "booking"
-            ? "Ihre Buchungsanfrage wurde erfolgreich übermittelt. Die ausgewählten Tage sind noch nicht fest gebucht – wir prüfen Ihre Anfrage und melden uns."
-            : "Ihre Informationsanfrage wurde erfolgreich übermittelt. Wir melden uns schnellstmöglich bei Ihnen.",
+            ? ["Ihre Buchungsanfrage wurde erfolgreich übermittelt.", "Die ausgewählten Tage sind noch nicht fest gebucht – wir prüfen Ihre Anfrage und melden uns."]
+            : ["Ihre Informationsanfrage wurde erfolgreich übermittelt.", "Wir melden uns schnellstmöglich bei Ihnen."],
       });
 
       resetForm();
@@ -237,11 +238,17 @@ export default function BookingBox({ propertyId }) {
       </Step>
 
       {/* 2 – Reisezeitraum */}
-      <Step number={2} title="Reisezeitraum">
+      <Step number={2} title="Reisezeitraum" optional={requestType === "info"}>
+        {requestType === "info" && (
+          <p className="-mt-1 text-xs leading-5 text-slate-500">
+            Für eine allgemeine Frage brauchen Sie kein Datum. Mit Reisedaten können wir Ihnen Verfügbarkeit und Preis nennen.
+          </p>
+        )}
         <StayDatePicker
           propertyId={propertyId}
           arrival={arrival}
           departure={departure}
+          optional={requestType === "info"}
           onChange={({ arrival: nextArrival, departure: nextDeparture }) => {
             setArrival(nextArrival);
             setDeparture(nextDeparture);
@@ -361,7 +368,9 @@ export default function BookingBox({ propertyId }) {
             </>
           ) : (
             <p className="text-sm text-slate-500">
-              {price?.error || "Der Gesamtpreis erscheint, sobald An- und Abreise gewählt sind."}
+              {price?.error || (requestType === "info" && !hasTravelDates
+                ? "Ohne Reisedaten – wir beantworten Ihre Frage zur Unterkunft."
+                : "Der Gesamtpreis erscheint, sobald An- und Abreise gewählt sind.")}
             </p>
           )}
         </div>
@@ -377,7 +386,7 @@ export default function BookingBox({ propertyId }) {
         <button
           type="submit"
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
-          disabled={submitting || !hasTravelDates || !!price?.error || !isFormValid}
+          disabled={submitting || (!hasTravelDates && requestType !== "info") || !!price?.error || !isFormValid}
         >
           {submitting ? (
             <>
@@ -408,23 +417,27 @@ export default function BookingBox({ propertyId }) {
             ) : (
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             )}
-            <span>
-              {message.text}
-              {message.bookingNumber && (
-                <span className="mt-1.5 block">
-                  Ihre Buchungsnummer:{" "}
-                  <strong className="select-all font-mono tracking-wide">{message.bookingNumber}</strong>
-                  <span className="block text-xs text-emerald-700/80">
-                    Bitte bei Rückfragen angeben – sie steht auch in Ihrer Bestätigungs-E-Mail.
+            <span className="grid gap-1">
+              {message.lines
+                ? message.lines.map((line) => <span key={line} className="block">{line}</span>)
+                : message.text}
+              {message.ticketNumber && (
+                <>
+                  <span className="mt-1 block">
+                    Ihre Ticketnummer lautet:{" "}
+                    <strong className="select-all font-mono tracking-wide">{message.ticketNumber}</strong>
                   </span>
-                </span>
+                  <span className="block">
+                    Bitte geben Sie diese bei Rückfragen an – sie steht auch in Ihrer Bestätigungsmail.
+                  </span>
+                </>
               )}
             </span>
           </div>
         )}
 
         <p className="text-[11px] leading-5 text-slate-400">
-          Alle Felder außer der Nachricht sind Pflichtfelder. Auch eine Buchungsanfrage ist zunächst unverbindlich und stellt noch keine bestätigte Buchung dar.
+          Mit * gekennzeichnete Felder sind Pflichtfelder. Jede Anfrage ist unverbindlich – eine Buchung kommt erst mit unserer Bestätigung zustande.
         </p>
       </div>
     </form>
@@ -507,7 +520,8 @@ function CounterRow({ label, value, min, max, onChange }) {
 
 function missingHint({ requestType, arrival, departure, pets, firstName, lastName, email, mobile, street, postalCode, city }) {
   if (!requestType) return "Bitte zuerst wählen: Information oder Buchung.";
-  if (!arrival || !departure) return "Bitte An- und Abreise im Kalender wählen.";
+  if (requestType === "info" && arrival && !departure) return "Bitte noch die Abreise wählen – oder die Anreise wieder entfernen.";
+  if (requestType !== "info" && (!arrival || !departure)) return "Bitte An- und Abreise im Kalender wählen.";
   if (!pets) return "Bitte angeben, ob ein Hund mitreist.";
   if (![firstName, lastName, email, mobile, street, postalCode, city].every((v) => v.trim())) {
     return "Bitte Ihre Kontaktdaten vollständig ausfüllen.";

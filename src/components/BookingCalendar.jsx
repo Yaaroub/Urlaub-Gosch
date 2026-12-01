@@ -80,22 +80,26 @@ export default function BookingCalendar({
     [source]
   );
 
-  const modifiers = useMemo(
-    () => ({
+  // Changeover days are split diagonally: arrival day = second half occupied,
+  // departure day = first half occupied. Guests see at a glance that they can
+  // still leave (or arrive) on such a day.
+  const modifiers = useMemo(() => {
+    const starts = new Set(bookedRanges.map(({ from }) => from.getTime()));
+    return {
       booked: (day) =>
         bookedRanges.some(({ from, to }) => day >= from && day <= to) &&
         !changeoverDays.some((boundary) => boundary.getTime() === day.getTime()),
-      changeover: changeoverDays,
-    }),
-    [bookedRanges, changeoverDays]
-  );
+      halfStart: changeoverDays.filter((day) => starts.has(day.getTime())),
+      halfEnd: changeoverDays.filter((day) => !starts.has(day.getTime())),
+    };
+  }, [bookedRanges, changeoverDays]);
 
   const modifiersClassNames = {
     booked:
       "[&>button]:bg-red-500 [&>button]:text-white [&>button]:font-semibold [&>button]:ring-1 [&>button]:ring-red-500",
 
-    changeover:
-      "[&>button]:bg-pink-100 [&>button]:text-pink-700 [&>button]:font-semibold [&>button]:ring-1 [&>button]:ring-pink-300",
+    halfStart: "cal-half-start",
+    halfEnd: "cal-half-end",
   };
 
   const today = useMemo(() => dateOnly(new Date()), []);

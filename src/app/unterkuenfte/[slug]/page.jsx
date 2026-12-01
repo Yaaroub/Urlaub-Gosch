@@ -1875,13 +1875,15 @@ export default async function PropertyPage({
 
               {/* No public iCal link: the export is only meant for booking portals
                   and is handed out from the admin area. */}
-              <div className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                <p>
-                  Belegung inklusive
-                  An- und
-                  Abreisetag;
-                  Enddatum exklusiv.
-                </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-3.5 w-3.5 rounded-full bg-red-500" aria-hidden="true" />
+                  Belegt
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-3.5 w-3.5 rounded-full bg-[linear-gradient(135deg,#eef2f6_50%,#ef4444_50%)]" aria-hidden="true" />
+                  Wechseltag – An- oder Abreise möglich
+                </span>
               </div>
             </section>
           }

@@ -270,6 +270,19 @@ export default function AvailabilityPage() {
     );
   }
 
+  // Past stays (check-out before today) are hidden from the list by default.
+  // They stay in the database and in the calendar; nothing is deleted.
+  const [showPast, setShowPast] = useState(false);
+  const { listedBookings, pastCount } = useMemo(() => {
+    const today = toDateOnly(new Date());
+    const isPast = (booking) => booking.endDate && toDateOnly(booking.endDate) < today;
+    const past = bookings.filter(isPast);
+    return {
+      listedBookings: showPast ? bookings : bookings.filter((booking) => !isPast(booking)),
+      pastCount: past.length,
+    };
+  }, [bookings, showPast]);
+
   const selectedProperty = useMemo(() => {
     return properties.find(
       (property) => property.id === Number(propertyId)
@@ -1151,21 +1164,34 @@ export default function AvailabilityPage() {
               </h3>
 
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
-                {bookings.length}{" "}
+                {listedBookings.length}{" "}
+                {showPast ? "" : "aktuelle "}
                 Eintrag
-                {bookings.length === 1
+                {listedBookings.length === 1
                   ? ""
                   : "e"}
               </span>
             </div>
 
-            {bookings.length === 0 ? (
+            {pastCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowPast((value) => !value)}
+                className="mb-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+              >
+                {showPast
+                  ? "Vergangene Einträge ausblenden"
+                  : `${pastCount} vergangene${pastCount === 1 ? "r" : ""} Eintr${pastCount === 1 ? "ag" : "äge"} ausgeblendet – anzeigen`}
+              </button>
+            ) : null}
+
+            {listedBookings.length === 0 ? (
               <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-500">
-                Noch keine Einträge.
+                {bookings.length === 0 ? "Noch keine Einträge." : "Keine aktuellen oder kommenden Einträge."}
               </p>
             ) : (
               <ul className="space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-                {bookings.map(
+                {listedBookings.map(
                   (booking) => (
                     <li
                       key={booking.id}

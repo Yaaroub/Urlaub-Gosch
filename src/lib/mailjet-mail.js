@@ -18,6 +18,7 @@
  *   error codes are ever passed on or logged.
  */
 
+import { isTicketNumber } from "./booking-number";
 import { MAIL_LOGO_PNG_BASE64 } from "./mail-logo.js";
 
 const MAILJET_SEND_URL = "https://api.mailjet.com/v3.1/send";
@@ -205,10 +206,10 @@ export function confirmationTemplateKey({ kind, requestType, landlord }) {
   return landlord ? "landlord" : "contact";
 }
 
-function stayRows(template, { propertyTitle, arrival, departure, bookingNumber }) {
-  if (!template.showStay) return [];
+function stayRows(template, { propertyTitle, arrival, departure, ticketNumber }) {
   const rows = [];
-  if (validBookingNumber(bookingNumber)) rows.push(["Buchungsnr.", bookingNumber]);
+  if (isTicketNumber(ticketNumber)) rows.push(["Ticketnr.", ticketNumber]);
+  if (!template.showStay) return rows;
   if (propertyTitle) rows.push(["Unterkunft", singleLine(propertyTitle, 200)]);
   const from = formatDay(arrival);
   const to = formatDay(departure);
@@ -219,13 +220,9 @@ function stayRows(template, { propertyTitle, arrival, departure, bookingNumber }
   return rows;
 }
 
-function validBookingNumber(value) {
-  return typeof value === "string" && /^UG-\d{4}-\d{5,9}$/.test(value);
-}
-
-/** "… ist eingegangen (UG-2026-00123)" so guests can quote it when replying. */
+/** "… ist eingegangen (IA-00016-0112)" so guests can quote it when replying. */
 function confirmationSubject(template, input) {
-  return validBookingNumber(input.bookingNumber) && template.showStay ? `${template.subject} (${input.bookingNumber})` : template.subject;
+  return isTicketNumber(input.ticketNumber) ? `${template.subject} (${input.ticketNumber})` : template.subject;
 }
 
 const IGNORE_NOTE = "Falls Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren oder uns kurz Bescheid geben.";
