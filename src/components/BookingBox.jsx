@@ -189,7 +189,7 @@ export default function BookingBox({ propertyId }) {
         ticketNumber: typeof data.ticketNumber === "string" ? data.ticketNumber : null,
         lines:
           requestType === "booking"
-            ? ["Ihre Buchungsanfrage wurde erfolgreich übermittelt.", "Die ausgewählten Tage sind noch nicht fest gebucht – wir prüfen Ihre Anfrage und melden uns."]
+            ? ["Ihre Buchungsanfrage wurde erfolgreich übermittelt.", "Die Buchungsunterlagen erhalten Sie in Kürze per E-Mail."]
             : ["Ihre Informationsanfrage wurde erfolgreich übermittelt.", "Wir melden uns schnellstmöglich bei Ihnen."],
       });
 
@@ -437,7 +437,7 @@ export default function BookingBox({ propertyId }) {
         )}
 
         <p className="text-[11px] leading-5 text-slate-400">
-          Mit * gekennzeichnete Felder sind Pflichtfelder. Jede Anfrage ist unverbindlich – eine Buchung kommt erst mit unserer Bestätigung zustande.
+          Mit * gekennzeichnete Felder sind Pflichtfelder.
         </p>
       </div>
     </form>

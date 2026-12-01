@@ -149,7 +149,7 @@ export async function POST(req) {
     let notificationSent = false;
     try {
         const text = `
-Neue unverbindliche ${kindLabel} (PENDING)
+Neue ${kindLabel} (PENDING)
 Ticketnummer: ${number}
 
 Objekt:  ${property.title}
